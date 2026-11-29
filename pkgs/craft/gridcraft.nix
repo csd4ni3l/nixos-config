@@ -19,10 +19,10 @@
   libxcb,
 }: let
   pname = "gridcraft";
-  version = "0.19.1";
+  version = "0.20.0";
 
   arch = "x86_64";
-  hash = "sha256:sha256-jZe7otW7AP1p7VUGSFLB/ZFN5A1ezVXKAcjfgbgolG0=";
+  hash = "sha256:sha256-yZC7gRaNUDgqxRlLCcuT20zTeiHM1RfBkPVVf1cjMWU=";
 
   runtimeLibs = [
     alsa-lib

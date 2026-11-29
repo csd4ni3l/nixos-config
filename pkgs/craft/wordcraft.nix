@@ -19,7 +19,7 @@
   libxcb,
 }: let
   pname = "wordcraft";
-  version = "0.19.1";
+  version = "0.19.1-nightly.20261129.46219246875.1.ga3b0f9835fac";
 
   arch = "x86_64";
   hash = "sha256:sha256-7I2MwrkgSsA9E4DOyRDe/fLohQ2T6bh9YYTq/vYZaLQ=";
