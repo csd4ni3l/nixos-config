@@ -16,7 +16,7 @@ changes should be verified with an evaluation or build.
 
 A hardened, dendritic NixOS configuration for one laptop and several VMs.
 
-- `framework16` — the laptop: niri, Dank Material Shell, LUKS + Limine + Secure Boot,
+- `framework16` — the laptop: niri, Dux Shell, LUKS + Limine + Secure Boot,
   Zen kernel, impermanence, jail.nix sandboxing.
 - `vps`, `homelabvm`, `publicvm`, `anotherpublicvm` — servers/VMs: systemd-boot,
   mainline kernel, rootless podman containers, impermanence.

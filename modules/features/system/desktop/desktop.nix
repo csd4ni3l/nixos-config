@@ -7,7 +7,7 @@
     ...
   }: {
     imports = [
-      inputs.dank-greeter.nixosModules.default
+      inputs.dux-greeter.nixosModules.default
     ];
 
     xdg.portal.extraPortals = [

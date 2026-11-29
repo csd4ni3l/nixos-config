@@ -3,8 +3,8 @@
 | Piece | What it is |
 | --- | --- |
 | niri | Wayland compositor, scrollable, keyboard driven |
-| Dank Material Shell (DMS) | desktop shell: bar, launcher, notifications, control center, lockscreen |
-| Dank Greeter | the greetd login screen from the DMS family |
+| Dux Shell | desktop shell: bar, launcher, notifications, control center, lockscreen |
+| Dux Greeter | the greetd login screen from the Dux family |
 | Stylix | applies the Nord base16 scheme to everything that supports it |
 | xwayland-satellite | lets X11 only apps run under Wayland |
 

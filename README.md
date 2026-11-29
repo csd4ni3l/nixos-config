@@ -15,7 +15,7 @@ My hardened dendritic NixOS configuration for my laptop & VMs. Every host runs t
 
 ## Framework16
   - **WM:** niri
-  - **Shell:** Dank Material Shell (DMS)
+  - **Shell:** Dux Shell
   - **Main Browser:** Declarative Firefox managed via Home Manager and Enterprise policies (AI chatbot and link previews off, translations available, no telemetry, anti-fingerprinting, arkenfox included, UBlock Origin, Bitwarden, and extra user.js firefox hardening)
   - **Theme**: Nord managed through Stylix + zsh-syntax-highlighting + matching Firefox theme extension
   - **Gaming:** Steam, MangoHud, GameMode, Gamescope, Prism Launcher, Anime Game Launcher on Linux (AAGL), GeForce Infinity, ProtonPlus (to install Proton versions)
