@@ -89,6 +89,7 @@
 
   home.packages = with pkgs; [
     dnsutils
+    gptfdisk
     file
     tree
     jq
