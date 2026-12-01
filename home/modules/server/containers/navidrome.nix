@@ -147,7 +147,7 @@ in {
     [Container]
     ContainerName=navidrome
     UserNS=keep-id
-    Image=docker.io/deluan/navidrome:0.64.2
+    Image=docker.io/deluan/navidrome:0.65.0
 
     Volume=%h/containers/navidrome/data:/data:Z
     Volume=%h/containers/navidrome/music:/music:ro
