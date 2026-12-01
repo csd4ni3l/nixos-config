@@ -19,7 +19,7 @@
   libxcb,
 }: let
   pname = "deckcraft";
-  version = "0.19.1";
+  version = "0.20.0-nightly.20261129.46219243817.1.g39ab63b86bb9";
 
   arch = "x86_64";
   hash = "sha256:sha256-7HWqrvEKbcSBP36/D3/Y+YBSDFs9BRuj12IEyeXXb+o=";
