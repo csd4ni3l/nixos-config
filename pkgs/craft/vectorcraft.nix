@@ -19,7 +19,7 @@
   libxcb,
 }: let
   pname = "vectorcraft";
-  version = "0.24.1";
+  version = "0.25.1-nightly.20261201.46594001454.1.g84335645dabd";
 
   arch = "x86_64";
   hash = "sha256:sha256-oJBRQlL94UVJWsb8Zdb/ExHWmJmOV7pDTV0IlsPR+/o=";

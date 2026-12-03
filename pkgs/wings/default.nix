@@ -4,7 +4,7 @@
   lib,
   autoPatchelfHook,
 }: let
-  version = "1.0.0-rc.3";
+  version = "1.0.0-rc.4";
 in
   stdenv.mkDerivation {
     pname = "pelican-wings";
@@ -12,7 +12,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/pelican/wings/releases/download/v${version}/wings_linux_amd64";
-      hash = "sha256-NtYtQdYRLpzIVeD3X9bNB8PlQTY8Xdt030jCl6Gvi/Q=";
+      hash = "sha256-8cbNgw7LSdjF8wJh+4SV9aGETVTxPPyfAvS83BATzMw=";
     };
 
     nativeBuildInputs = [autoPatchelfHook];
