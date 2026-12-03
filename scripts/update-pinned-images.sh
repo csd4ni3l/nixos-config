@@ -22,7 +22,7 @@ entries=(
   "home/modules/server/containers/ntfy.nix|docker.io/binwiederhier/ntfy|v|[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/karakeep.nix|ghcr.io/karakeep-app/karakeep||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/karakeep.nix|ghcr.io/karakeep-app/karakeep-chrome||[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+|"
-  "home/modules/server/containers/openwebui.nix|ghcr.io/open-webui/open-webui|v|[0-9]+\.[0-9]+\.[0-9]+|"
+  "home/modules/server/containers/openwebui.nix|docker.io/openwebui/open-webui||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/navidrome.nix|docker.io/deluan/navidrome||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/ittools.nix|ghcr.io/sharevb/it-tools||[0-9]{4}\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/degoog.nix|ghcr.io/degoog-org/degoog||[0-9]+\.[0-9]+\.[0-9]+|"
