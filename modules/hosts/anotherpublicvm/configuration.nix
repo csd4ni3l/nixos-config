@@ -88,6 +88,7 @@
     nixcfgs = {
       username = "user";
       flake_host = "anotherpublicvm";
+      impermanence.var_tmp = true;
       kernel_module_lock = true;
       kernel_lockdown = "none"; # Upstream broke kernel lockdown, needs signed modules that our kernel image does not carry
     };

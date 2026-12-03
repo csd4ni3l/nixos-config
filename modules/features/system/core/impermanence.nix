@@ -52,6 +52,21 @@
           "/etc/ssh/ssh_host_rsa_key.pub"
         ];
       })
+
+      # /var/tmp lives on the tmpfs root, too small for multi-GB image pulls.
+      # Persist it on disk but clear it at boot so nothing survives a reboot.
+      (lib.mkIf config.nixcfgs.impermanence.var_tmp {
+        directories = [
+          {
+            directory = "/var/tmp";
+            mode = "1777";
+          }
+        ];
+      })
+    ];
+
+    systemd.tmpfiles.rules = lib.optionals config.nixcfgs.impermanence.var_tmp [
+      "D! /var/tmp 1777 root root -"
     ];
   };
 }

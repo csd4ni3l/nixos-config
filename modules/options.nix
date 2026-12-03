@@ -80,6 +80,7 @@
       tailscale = lib.mkEnableOption "persistence of tailscale state";
       ssh = lib.mkEnableOption "persistence of ssh host keys";
       limine = lib.mkEnableOption "persistence of sbctl secure boot state";
+      var_tmp = lib.mkEnableOption "disk-backed /var/tmp for container image pulls, cleared at boot";
     };
 
     options.nixcfgs.jail_dirs = lib.mkOption {
