@@ -22,7 +22,7 @@
 
       [Container]
       ContainerName=pangolin
-      Image=docker.io/fosrl/pangolin:1.27.1
+      Image=docker.io/fosrl/pangolin:1.27.2
 
       Network=pangolin.network
 
