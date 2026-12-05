@@ -1,6 +1,6 @@
 ## How it works
 
-Every container is a rootless podman quadlet. Home Manager writes each one as a plain text unit into `~/.config/containers/systemd/<name>.container`, and podman turns that directory into systemd units at start. A container is just an ordinary user service under `default.target`. No `podman run` anywhere, no compose file.
+Every container is a rootless podman quadlet. Home Manager writes each one as a plain text unit into `~/.config/containers/systemd/<name>.container` through `mkQuadlet` in `home/modules/server/quadlet.nix`, and podman turns that directory into systemd units at start. A container is just an ordinary user service under `default.target`. No `podman run` anywhere, no compose file.
 
 Networking goes through pasta as the rootless default. A container that doesn't declare `Network=` gets its own network namespace, outbound access and nothing coming in.
 

@@ -1,37 +1,27 @@
 {
   config,
-  inputs,
+  lib,
   ...
-}: {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/degoog"];
 
   sops.secrets."degoog-settings-password" = {};
 
-  sops.templates."degoog-container" = {
-    path = "${config.home.homeDirectory}/.config/containers/systemd/degoog.container";
-    content = ''
-      [Unit]
-      Description=Degoog selfhosted search aggregator
-      Wants=network-online.target
-      After=network-online.target
-
-      [Container]
-      Image=ghcr.io/degoog-org/degoog:1.2.0
-      ContainerName=degoog
-      Environment=TZ=Europe/Budapest
-      Environment=PUID=0
-      Environment=PGID=0
-      Environment=DEGOOG_SETTINGS_PASSWORDS=${config.sops.placeholder."degoog-settings-password"}
-      Volume=${config.home.homeDirectory}/containers/degoog:/app/data:Z
-      PublishPort=127.0.0.1:65001:4444
-
-      [Service]
-      Restart=always
-
-      [Install]
-      WantedBy=default.target
-    '';
+  sops.templates = quadlet.mkQuadlet {
+    name = "degoog";
+    description = "Degoog selfhosted search aggregator";
+    image = "ghcr.io/degoog-org/degoog:1.2.0";
+    wants = ["network-online.target"];
+    environment = [
+      "TZ=Europe/Budapest"
+      "PUID=0"
+      "PGID=0"
+      "DEGOOG_SETTINGS_PASSWORDS=${config.sops.placeholder."degoog-settings-password"}"
+    ];
+    volumes = ["${config.home.homeDirectory}/containers/degoog:/app/data:Z"];
+    ports = ["127.0.0.1:65001:4444"];
+    restart = "always";
   };
 }
