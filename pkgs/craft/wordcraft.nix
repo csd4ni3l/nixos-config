@@ -19,10 +19,10 @@
   libxcb,
 }: let
   pname = "wordcraft";
-  version = "0.19.1-nightly.20261201.46596124955.1.g14112e713779";
+  version = "0.20.1";
 
   arch = "x86_64";
-  hash = "sha256:sha256-7I2MwrkgSsA9E4DOyRDe/fLohQ2T6bh9YYTq/vYZaLQ=";
+  hash = "sha256:NG7zlE8jh4Ovuv9etPSM2hoBokKVBbO0EEpbQO64z7I=";
 
   runtimeLibs = [
     alsa-lib

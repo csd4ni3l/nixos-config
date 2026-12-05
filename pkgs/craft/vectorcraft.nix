@@ -19,10 +19,10 @@
   libxcb,
 }: let
   pname = "vectorcraft";
-  version = "0.25.1-nightly.20261201.46594001454.1.g84335645dabd";
+  version = "0.25.2";
 
   arch = "x86_64";
-  hash = "sha256:sha256-oJBRQlL94UVJWsb8Zdb/ExHWmJmOV7pDTV0IlsPR+/o=";
+  hash = "sha256:QdYHl5vb4BL4zWAeojdiEjAmpNsO1EcarugtEUYzEDc=";
 
   runtimeLibs = [
     alsa-lib

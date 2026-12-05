@@ -71,12 +71,14 @@ jobs:
           bump ladybird
 
           # artcraft
-          bump craft-wordcraft
-          bump craft-deckcraft
-          bump craft-gridcraft
-          bump craft-pdfcraft
-          bump craft-vectorcraft
-          bump craft-photocraft
+          # NOTE: nightlies are prereleases whose tarball names differ from the
+          # stable assets these expressions fetch; track the stable channel.
+          bump craft-wordcraft --version=stable
+          bump craft-deckcraft --version=stable
+          bump craft-gridcraft --version=stable
+          bump craft-pdfcraft --version=stable
+          bump craft-vectorcraft --version=stable
+          bump craft-photocraft --version=stable
 
           latest=$(curl -fsSL https://pkgs.fluxer.com/desktop/canary/linux/x64/version.json \
             | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')

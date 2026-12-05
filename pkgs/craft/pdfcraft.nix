@@ -19,10 +19,10 @@
   libxcb,
 }: let
   pname = "pdfcraft";
-  version = "0.23.1";
+  version = "0.23.2";
 
   arch = "x86_64";
-  hash = "sha256:sha256-y6K59CU47YCL0H46T1JtfrvXOj9pWwtdSSMu78jNlDU=";
+  hash = "sha256:gihdRb2cpFCsRTEyjUW7JfGmBjzpqO8+gMp2V46khX4=";
 
   runtimeLibs = [
     alsa-lib

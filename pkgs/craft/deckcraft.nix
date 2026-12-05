@@ -19,10 +19,10 @@
   libxcb,
 }: let
   pname = "deckcraft";
-  version = "0.20.0-nightly.20261202.46785711782.1.ge7b67fb029ab";
+  version = "0.20.0";
 
   arch = "x86_64";
-  hash = "sha256:sha256-7HWqrvEKbcSBP36/D3/Y+YBSDFs9BRuj12IEyeXXb+o=";
+  hash = "sha256-O6J2y5lLWYqiDfw9MqqjmgJd7qxZrquixVwSCwfZIMg=";
 
   runtimeLibs = [
     alsa-lib
