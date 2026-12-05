@@ -1,36 +1,24 @@
 {
   config,
-  inputs,
+  lib,
   ...
-}: {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/vaultwarden"];
 
   sops.secrets."vaultwarden-domain" = {};
 
-  sops.templates."vaultwarden-container" = {
-    path = "${config.home.homeDirectory}/.config/containers/systemd/vaultwarden.container";
-    content = ''
-      [Unit]
-      Description=Vaultwarden
-      After=network-online.target
-
-      [Container]
-      ContainerName=vaultwarden
-      Image=docker.io/vaultwarden/server:1.37.5-alpine
-
-      Volume=%h/containers/vaultwarden:/data:Z
-
-      PublishPort=127.0.0.1:51001:80
-      Environment=DOMAIN=${config.sops.placeholder."vaultwarden-domain"}
-      Environment=SIGNUPS_ALLOWED=false
-
-      [Service]
-      Restart=on-failure
-
-      [Install]
-      WantedBy=default.target
-    '';
+  sops.templates = quadlet.mkQuadlet {
+    name = "vaultwarden";
+    description = "Vaultwarden";
+    image = "docker.io/vaultwarden/server:1.37.5-alpine";
+    volumes = ["%h/containers/vaultwarden:/data:Z"];
+    ports = ["127.0.0.1:51001:80"];
+    environment = [
+      "DOMAIN=${config.sops.placeholder."vaultwarden-domain"}"
+      "SIGNUPS_ALLOWED=false"
+    ];
+    restart = "on-failure";
   };
 }

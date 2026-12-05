@@ -7,6 +7,8 @@
 }: let
   home = config.home.homeDirectory;
 
+  quadlet = import ../quadlet.nix {inherit config lib;};
+
   mornyeSrc = pkgs.fetchFromGitHub {
     owner = "mornyeapp";
     repo = "Mornye-Python";
@@ -141,8 +143,6 @@
     CMD ["--help"]
   '';
 in {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
   homelab.containerDirs = [
     "${home}/containers/mornye/data"
     "${home}/containers/mornye/downloads"
@@ -151,46 +151,34 @@ in {
   sops.secrets."mornye-web-token" = {};
 
   # sops template: the token is substituted after activation.
-  sops.templates."mornye-container" = {
-    path = "${home}/.config/containers/systemd/mornye.container";
-    content = ''
-      [Unit]
-      Description=mornye
-      After=network-online.target
 
-      [Container]
-      ContainerName=mornye
-      Image=mornye.build
-      UserNS=keep-id:uid=1000,gid=1000
-
-      Network=container:openwebui
-
-      Volume=${home}/containers/mornye/data:/data
-      Volume=${home}/containers/mornye/downloads:/downloads
-
-      Environment=MORNYE_DATA_DIR=/data
-      Environment=MORNYE_CACHE_DIR=/data/.cache
-      Environment=MORNYE_DOWNLOAD_DIR=/downloads
-      Environment=MORNYE_WEB_TOKEN=${config.sops.placeholder."mornye-web-token"}
-
-      ShmSize=1g
-
-      Exec=--web --host 127.0.0.1 --port 64500
-
-      HealthCmd=python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:64500/healthz', timeout=5)"
-      HealthInterval=30s
-      HealthTimeout=10s
-      HealthRetries=3
-      HealthStartPeriod=60s
-
-      [Service]
-      ExecStartPre=${seedExtensions}
-      Restart=on-failure
-      TimeoutStartSec=900
-
-      [Install]
-      WantedBy=default.target
-    '';
+  sops.templates = quadlet.mkQuadlet {
+    name = "mornye";
+    description = "mornye";
+    image = "mornye.build";
+    userNS = "keep-id:uid=1000,gid=1000";
+    network = "container:openwebui";
+    volumes = [
+      "${home}/containers/mornye/data:/data"
+      "${home}/containers/mornye/downloads:/downloads"
+    ];
+    environment = [
+      "MORNYE_DATA_DIR=/data"
+      "MORNYE_CACHE_DIR=/data/.cache"
+      "MORNYE_DOWNLOAD_DIR=/downloads"
+      "MORNYE_WEB_TOKEN=${config.sops.placeholder."mornye-web-token"}"
+    ];
+    shmSize = "1g";
+    exec = "--web --host 127.0.0.1 --port 64500";
+    health = {
+      cmd = "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:64500/healthz', timeout=5)\"";
+      interval = "30s";
+      startPeriod = "60s";
+      timeout = "10s";
+    };
+    execStartPre = ["${seedExtensions}"];
+    restart = "on-failure";
+    timeoutStartSec = "900";
   };
 
   home.file.".config/containers/systemd/mornye.build".text = ''

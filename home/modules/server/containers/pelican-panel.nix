@@ -1,10 +1,10 @@
 {
   config,
-  inputs,
+  lib,
   ...
-}: {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   homelab.containerDirs = [
     "${config.home.homeDirectory}/containers/pelican/data"
     "${config.home.homeDirectory}/containers/pelican/logs"
@@ -34,35 +34,26 @@
   sops.secrets."pelican-panel-app-key" = {};
   sops.secrets."pelican-panel-le-email" = {};
 
-  sops.templates."pelican-panel-container" = {
-    path = "${config.home.homeDirectory}/.config/containers/systemd/pelican-panel.container";
-    content = ''
-      [Unit]
-      Description=Pelican panel
-
-      [Container]
-      ContainerName=pelican-panel
-      Image=ghcr.io/pelican/panel:v1.0.0-rc.4
-      UserNS=keep-id:uid=82,gid=82
-
-      Environment=APP_URL="${config.sops.placeholder."pelican-panel-domain"}"
-      Environment=APP_KEY=${config.sops.placeholder."pelican-panel-app-key"}
-      Environment=LE_EMAIL=${config.sops.placeholder."pelican-panel-le-email"}
-      Environment=APP_DEBUG="false"
-      Environment=APP_ENV="production"
-
-      PublishPort=127.0.0.1:55001:8080
-
-      Volume=%h/containers/pelican/data:/pelican-data
-      Volume=%h/containers/pelican/logs:/var/www/html/storage/logs
-      Volume=%h/containers/pelican/plugins:/var/www/html/plugins
-      Volume=%h/containers/pelican/Caddyfile:/etc/caddy/Caddyfile
-
-      [Service]
-      Restart=always
-
-      [Install]
-      WantedBy=default.target
-    '';
+  sops.templates = quadlet.mkQuadlet {
+    name = "pelican-panel";
+    description = "Pelican panel";
+    image = "ghcr.io/pelican/panel:v1.0.0-rc.4";
+    userNS = "keep-id:uid=82,gid=82";
+    after = [];
+    environment = [
+      "APP_URL=\"${config.sops.placeholder."pelican-panel-domain"}\""
+      "APP_KEY=${config.sops.placeholder."pelican-panel-app-key"}"
+      "LE_EMAIL=${config.sops.placeholder."pelican-panel-le-email"}"
+      "APP_DEBUG=\"false\""
+      "APP_ENV=\"production\""
+    ];
+    ports = ["127.0.0.1:55001:8080"];
+    volumes = [
+      "%h/containers/pelican/data:/pelican-data"
+      "%h/containers/pelican/logs:/var/www/html/storage/logs"
+      "%h/containers/pelican/plugins:/var/www/html/plugins"
+      "%h/containers/pelican/Caddyfile:/etc/caddy/Caddyfile"
+    ];
+    restart = "always";
   };
 }

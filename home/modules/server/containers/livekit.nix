@@ -1,10 +1,10 @@
 {
   config,
-  inputs,
+  lib,
   ...
-}: {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/livekit/config"];
 
   sops.secrets."livekit-api-key" = {};
@@ -27,29 +27,16 @@
     '';
   };
 
-  home.file.".config/containers/systemd/livekit.container".text = ''
-    [Unit]
-    Description=LiveKit WebRTC Server
-    Wants=network-online.target
-    After=network-online.target
-
-    [Container]
-    Image=docker.io/livekit/livekit-server:v1.13.11
-    ContainerName=livekit
-
-    Network=pangolin.network
-
-    # RTC media, the only ports that must be reachable from the internet.
-    PublishPort=50000-50200:50000-50200/udp
-
-    Volume=%h/containers/livekit/config/livekit.yaml:/etc/livekit.yaml:ro,Z
-
-    Exec=--config /etc/livekit.yaml
-
-    [Service]
-    Restart=always
-
-    [Install]
-    WantedBy=default.target
-  '';
+  # NOTE: the RTC media ports are the only ones that must be reachable from the internet.
+  home.file = quadlet.mkQuadletFile {
+    name = "livekit";
+    description = "LiveKit WebRTC Server";
+    image = "docker.io/livekit/livekit-server:v1.13.11";
+    network = "pangolin.network";
+    ports = ["50000-50200:50000-50200/udp"];
+    volumes = ["%h/containers/livekit/config/livekit.yaml:/etc/livekit.yaml:ro,Z"];
+    exec = "--config /etc/livekit.yaml";
+    wants = ["network-online.target"];
+    restart = "always";
+  };
 }

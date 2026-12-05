@@ -1,8 +1,10 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
   python = pkgs.python3.withPackages (ps: [ps.watchdog]);
 
   # Kept in the Nix store so nothing writable by open-terminal (or anything
@@ -139,31 +141,23 @@ in {
     "${config.home.homeDirectory}/containers/navidrome/music"
   ];
 
-  home.file.".config/containers/systemd/navidrome.container".text = ''
-    [Unit]
-    Description=Navidrome Container
-    After=network-online.target
-
-    [Container]
-    ContainerName=navidrome
-    UserNS=keep-id
-    Image=docker.io/deluan/navidrome:0.65.0
-
-    Volume=%h/containers/navidrome/data:/data:Z
-    Volume=%h/containers/navidrome/music:/music:ro
-
-    PublishPort=127.0.0.1:56001:4533
-
-    Environment=ND_DATAFOLDER=/data
-    Environment=ND_MUSICFOLDER=/music
-    Environment=ND_SCANNER_SCHEDULE="* * * * *"
-    Environment=ND_PLUGINS_ENABLED=true
-    Environment=ND_LYRICSPRIORITY=".lrc,.srt,.txt,embedded,nd-lyrics"
-
-    [Service]
-    Restart=on-failure
-
-    [Install]
-    WantedBy=default.target
-  '';
+  home.file = quadlet.mkQuadletFile {
+    name = "navidrome";
+    description = "Navidrome Container";
+    image = "docker.io/deluan/navidrome:0.65.0";
+    userNS = "keep-id";
+    volumes = [
+      "%h/containers/navidrome/data:/data:Z"
+      "%h/containers/navidrome/music:/music:ro"
+    ];
+    ports = ["127.0.0.1:56001:4533"];
+    environment = [
+      "ND_DATAFOLDER=/data"
+      "ND_MUSICFOLDER=/music"
+      "ND_SCANNER_SCHEDULE=\"* * * * *\""
+      "ND_PLUGINS_ENABLED=true"
+      "ND_LYRICSPRIORITY=\".lrc,.srt,.txt,embedded,nd-lyrics\""
+    ];
+    restart = "on-failure";
+  };
 }

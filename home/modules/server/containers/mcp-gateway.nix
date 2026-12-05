@@ -1,10 +1,13 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
 }: let
   home = config.home.homeDirectory;
+
+  quadlet = import ../quadlet.nix {inherit config lib;};
 
   ntfyTopics = "mcp";
 
@@ -91,8 +94,6 @@
      && uv tool install --from /build/mornye-mcp mornye-mcp --force --no-cache
   '';
 in {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/playwright-mcp"];
 
   sops.secrets."navidrome-mcp-navidrome-url" = {};
@@ -201,30 +202,22 @@ in {
     SetWorkingDirectory=${gatewayContext}
   '';
 
-  home.file.".config/containers/systemd/mcp-gateway.container".text = ''
-    [Unit]
-    Description=mcp-gateway
-    After=network-online.target
-
-    [Container]
-    ContainerName=mcp-gateway
-    Image=localhost/mcp-gateway:latest
-    UserNS=keep-id:uid=1001,gid=1001
-
-    Network=container:openwebui
-
-    Volume=${home}/.config/sops-nix/secrets/rendered/mcp-gateway-config:/config.yaml:ro
-    Volume=${home}/containers/navidrome/music:/music
-    Volume=${home}/.config/playwright-mcp/config.json:/etc/playwright-mcp/config.json:ro
-
-    Environment=MCP_GATEWAY_LOG_LEVEL=info
-
-    [Service]
-    ExecStartPre=${pkgs.podman}/bin/podman build --build-arg MORNYE_MCP_FINGERPRINT=${mornyeMcpFingerprint} -t localhost/mcp-gateway:latest -f ${containerfile} ${gatewayContext}
-    Restart=on-failure
-    TimeoutStartSec=900
-
-    [Install]
-    WantedBy=default.target
-  '';
+  home.file.".config/containers/systemd/mcp-gateway.container".text = quadlet.renderContainer {
+    name = "mcp-gateway";
+    description = "mcp-gateway";
+    image = "localhost/mcp-gateway:latest";
+    userNS = "keep-id:uid=1001,gid=1001";
+    network = "container:openwebui";
+    volumes = [
+      "${home}/.config/sops-nix/secrets/rendered/mcp-gateway-config:/config.yaml:ro"
+      "${home}/containers/navidrome/music:/music"
+      "${home}/.config/playwright-mcp/config.json:/etc/playwright-mcp/config.json:ro"
+    ];
+    environment = ["MCP_GATEWAY_LOG_LEVEL=info"];
+    execStartPre = [
+      "${pkgs.podman}/bin/podman build --build-arg MORNYE_MCP_FINGERPRINT=${mornyeMcpFingerprint} -t localhost/mcp-gateway:latest -f ${containerfile} ${gatewayContext}"
+    ];
+    restart = "on-failure";
+    timeoutStartSec = "900";
+  };
 }

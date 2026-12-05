@@ -3,10 +3,24 @@
 # host, so only openwebui can reach it
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
 }: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+
+  openTerminalConfig = {
+    "open-terminal-config" = {
+      path = "${config.home.homeDirectory}/.config/sops-nix/secrets/rendered/open-terminal.toml";
+      content = ''
+        host = "0.0.0.0"
+        port = 8010
+        api_key = "${config.sops.placeholder."open-terminal-apikey"}"
+      '';
+    };
+  };
+
   containerfile = pkgs.writeText "open-terminal-Containerfile" ''
     FROM ghcr.io/open-webui/open-terminal@sha256:cd371210322ed3f8b669896a2b3d0929c9e9985ac0e529f50e50098b813aafd8
 
@@ -41,20 +55,9 @@
     CMD ["open-terminal", "run"]
   '';
 in {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/open-terminal/workdir"];
 
   sops.secrets."open-terminal-apikey" = {};
-
-  sops.templates."open-terminal-config" = {
-    path = "${config.home.homeDirectory}/.config/sops-nix/secrets/rendered/open-terminal.toml";
-    content = ''
-      host = "0.0.0.0"
-      port = 8010
-      api_key = "${config.sops.placeholder."open-terminal-apikey"}"
-    '';
-  };
 
   home.file.".config/containers/systemd/open-terminal.build".text = ''
     [Unit]
@@ -64,34 +67,23 @@ in {
     File=${containerfile}
   '';
 
-  sops.templates."open-terminal-container" = {
-    path = "${config.home.homeDirectory}/.config/containers/systemd/open-terminal.container";
-    content = ''
-      [Unit]
-      Description=open-terminal
-      After=network-online.target
-
-      [Container]
-      ContainerName=open-terminal
-      Image=open-terminal.build
-      UserNS=keep-id
-
-      Network=container:openwebui
-
-      Volume=/home/${config.home.username}/.config/sops-nix/secrets/rendered/open-terminal.toml:/etc/open-terminal/config.toml:ro
-      Volume=/home/${config.home.username}/containers/navidrome/music:/music
-      Volume=/home/${config.home.username}/containers/mornye/downloads:/downloads
-      Volume=/home/${config.home.username}/containers/open-terminal/workdir:/workdir
-
-      # only a hint for the file browser in the openwebui sidebar, not a sandbox
-      Environment=OPEN_TERMINAL_FILE_BROWSER_ROOT=/workdir
-
-      [Service]
-      Restart=on-failure
-      TimeoutStartSec=300
-
-      [Install]
-      WantedBy=default.target
-    '';
-  };
+  # NOTE: the file browser root is a hint for the openwebui sidebar, not a sandbox.
+  sops.templates =
+    openTerminalConfig
+    // quadlet.mkQuadlet {
+      name = "open-terminal";
+      description = "open-terminal";
+      image = "open-terminal.build";
+      userNS = "keep-id";
+      network = "container:openwebui";
+      volumes = [
+        "/home/${config.home.username}/.config/sops-nix/secrets/rendered/open-terminal.toml:/etc/open-terminal/config.toml:ro"
+        "/home/${config.home.username}/containers/navidrome/music:/music"
+        "/home/${config.home.username}/containers/mornye/downloads:/downloads"
+        "/home/${config.home.username}/containers/open-terminal/workdir:/workdir"
+      ];
+      environment = ["OPEN_TERMINAL_FILE_BROWSER_ROOT=/workdir"];
+      restart = "on-failure";
+      timeoutStartSec = "300";
+    };
 }

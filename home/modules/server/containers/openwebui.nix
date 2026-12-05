@@ -1,23 +1,18 @@
-{config, ...}: {
+{
+  config,
+  lib,
+  ...
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   homelab.containerDirs = ["${config.home.homeDirectory}/containers/openwebui"];
 
-  home.file.".config/containers/systemd/openwebui.container".text = ''
-    [Unit]
-    Description=OpenWebUI container
-    After=network-online.target
-
-    [Container]
-    ContainerName=openwebui
-    Image=docker.io/openwebui/open-webui:0.13.5
-
-    PublishPort=127.0.0.1:64001:8080
-
-    Volume=%h/containers/openwebui:/app/backend/data:Z
-
-    [Service]
-    Restart=always
-
-    [Install]
-    WantedBy=default.target
-  '';
+  home.file = quadlet.mkQuadletFile {
+    name = "openwebui";
+    description = "OpenWebUI container";
+    image = "docker.io/openwebui/open-webui:0.13.5";
+    ports = ["127.0.0.1:64001:8080"];
+    volumes = ["%h/containers/openwebui:/app/backend/data:Z"];
+    restart = "always";
+  };
 }

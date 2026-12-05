@@ -1,43 +1,31 @@
 {
   config,
-  inputs,
+  lib,
   ...
-}: {
-  imports = [inputs.sops-nix.homeManagerModules.sops];
-
+}: let
+  quadlet = import ../quadlet.nix {inherit config lib;};
+in {
   sops.secrets."newt-pangolin-endpoint" = {};
   sops.secrets."newt-id" = {};
   sops.secrets."newt-secret" = {};
 
-  sops.templates."pangolin-site-container" = {
-    path = "${config.home.homeDirectory}/.config/containers/systemd/pangolin-site.container";
-    content = ''
-      [Unit]
-      Description=Pangolin Site
-      After=network-online.target
-
-      [Container]
-      ContainerName=pangolin-site
-      Image=docker.io/fosrl/pangolin-cli:0.23.0
-
-      Network=host
-
-      Environment=PANGOLIN_ENDPOINT=${config.sops.placeholder."newt-pangolin-endpoint"}
-      Environment=SITE_ID=${config.sops.placeholder."newt-id"}
-      Environment=SITE_SECRET=${config.sops.placeholder."newt-secret"}
-      Environment=HEALTH_FILE=/tmp/healthy
-
-      HealthCmd=test -f /tmp/healthy
-      HealthInterval=30s
-      HealthRetries=3
-      HealthStartPeriod=30s
-      HealthTimeout=5s
-
-      [Service]
-      Restart=always
-
-      [Install]
-      WantedBy=default.target
-    '';
+  sops.templates = quadlet.mkQuadlet {
+    name = "pangolin-site";
+    description = "Pangolin Site";
+    image = "docker.io/fosrl/pangolin-cli:0.23.0";
+    network = "host";
+    environment = [
+      "PANGOLIN_ENDPOINT=${config.sops.placeholder."newt-pangolin-endpoint"}"
+      "SITE_ID=${config.sops.placeholder."newt-id"}"
+      "SITE_SECRET=${config.sops.placeholder."newt-secret"}"
+      "HEALTH_FILE=/tmp/healthy"
+    ];
+    health = {
+      cmd = "test -f /tmp/healthy";
+      interval = "30s";
+      startPeriod = "30s";
+      timeout = "5s";
+    };
+    restart = "always";
   };
 }
