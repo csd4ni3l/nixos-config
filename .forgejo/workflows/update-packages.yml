@@ -111,6 +111,9 @@ jobs:
             bump fluxer-canary --version "${latest}"
           fi
 
+          # gate: the bumps must not break any host evaluation
+          bash scripts/eval-hosts.sh
+
           if ! git diff --quiet -- pkgs; then
             git config user.name "nixos-config-bot"
             git config user.email "bot@csd4ni3l.hu"

@@ -27,24 +27,22 @@ jobs:
       - name: Validate host evaluations
         run: |
           set -uo pipefail
-          hosts=(framework16 vps homelabvm publicvm anotherpublicvm)
-          : > eval-log.txt
+          EVAL_LOG=eval-log.txt bash scripts/eval-hosts.sh | tee eval-summary.txt || true
+
           : > eval-results.txt
           : > failed-hosts.txt
           passed=0
-          for host in "${hosts[@]}"; do
-            echo "== ${host}" >> eval-log.txt
-            if nix eval --raw ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" > /dev/null 2>>eval-log.txt; then
-              echo "PASS ${host}"
+          while read -r status host; do
+            if [ "${status}" = PASS ]; then
               echo "- \`${host}\`: passed" >> eval-results.txt
               passed=$((passed + 1))
             else
-              echo "FAIL ${host}"
               echo "- \`${host}\`: **failed**" >> eval-results.txt
               echo "${host}" >> failed-hosts.txt
             fi
-          done
-          total=${#hosts[@]}
+          done < eval-summary.txt
+
+          total=$(wc -l < eval-summary.txt)
           printf '%s/%s' "${passed}" "${total}" > eval-count.txt
           echo "Host evaluations: ${passed}/${total} passed"
 

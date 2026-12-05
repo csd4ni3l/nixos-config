@@ -32,6 +32,9 @@ jobs:
             exit 0
           fi
 
+          # gate: the bumped tags must not break any host evaluation
+          bash scripts/eval-hosts.sh
+
           git config user.name "nixos-config-bot"
           git config user.email "bot@csd4ni3l.hu"
           git checkout -B automation/update-containers
