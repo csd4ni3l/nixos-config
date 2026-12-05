@@ -40,8 +40,8 @@ open a PR. Routine version bumps are handled there; do not duplicate them unless
 │   ├── hosts/                   # Per-host configuration
 │   │   ├── {host}/default.nix   #   flake.nixosConfigurations entry
 │   │   ├── {host}/configuration.nix # imports + host settings
-│   │   ├── {host}/boot.nix      #   bootloader / kernel
-│   │   ├── {host}/disko.nix     #   disk layout
+│   │   ├── {host}/boot.nix      #   bootloader / kernel; the VMs share vm-boot
+│   │   ├── {host}/disko.nix     #   disk layout; the VMs share vm-disko
 │   │   ├── {host}/sops.nix      #   sops defaults
 │   │   └── {host}/secrets*      #   sops-encrypted secrets
 │   ├── options.nix              # Shared `nixcfgs.*` options

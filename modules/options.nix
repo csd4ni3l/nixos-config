@@ -32,6 +32,14 @@
       '';
     };
 
+    options.nixcfgs.vm_disk_device = lib.mkOption {
+      type = lib.types.strMatching "/dev/[a-z]+";
+      example = "/dev/vda";
+      description = ''
+        Block device the VM disk layout is written to.
+      '';
+    };
+
     options.nixcfgs.git_email = lib.mkOption {
       default = "example@example.com";
       example = "example@example.com";

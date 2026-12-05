@@ -30,7 +30,7 @@
 
       # host stuff
       self.nixosModules.VPSBoot
-      self.nixosModules.VPSDisko
+      self.nixosModules.vm-disko
       self.nixosModules.VPSSops
     ];
 
@@ -61,7 +61,10 @@
       allowedUDPPorts = [51820 21820 42712 63536];
       # livekit RTC media ports
       allowedUDPPortRanges = [
-        {from = 50000; to = 50200;}
+        {
+          from = 50000;
+          to = 50200;
+        }
       ];
     };
 
@@ -70,6 +73,7 @@
     nixcfgs = {
       username = "user";
       flake_host = "vps";
+      vm_disk_device = "/dev/vda";
       impermanence.var_tmp = true;
       kernel_module_lock = true;
       kernel_lockdown = "none"; # Upstream broke kernel lockdown, needs signed modules that our kernel image does not carry

@@ -1,10 +1,15 @@
 {...}: {
-  flake.nixosModules.HomeLabVMDisko = {inputs, ...}: {
+  flake.nixosModules.vm-disko = {
+    inputs,
+    config,
+    ...
+  }: {
     imports = [inputs.disko.nixosModules.disko];
+
     disko.devices = {
       disk.main = {
         type = "disk";
-        device = "/dev/sda";
+        device = config.nixcfgs.vm_disk_device;
         content = {
           type = "gpt";
           partitions = {

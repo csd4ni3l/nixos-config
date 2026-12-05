@@ -48,7 +48,7 @@ My hardened dendritic NixOS configuration for my laptop & VMs. Every host runs t
 
 ## Installation
 
-Installation is done with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere). Every host has a disko layout in `modules/hosts/<host>/disko.nix`, and nixos-anywhere runs disko for you. This wipes the disk. `/` is a tmpfs and only `/persist` survives a reboot.
+Installation is done with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere). framework16 has its disko layout in `modules/hosts/framework16/disko.nix`; the VMs share `vm-disko` and pick their disk through `nixcfgs.vm_disk_device`. nixos-anywhere runs disko for you. This wipes the disk. `/` is a tmpfs and only `/persist` survives a reboot.
 
 | Host | Disk | Login user | Secrets | SSH |
 | --- | --- | --- | --- | --- |

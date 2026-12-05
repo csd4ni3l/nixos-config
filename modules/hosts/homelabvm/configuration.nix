@@ -30,8 +30,8 @@
       self.nixosModules.HardeningSysCtl
 
       # host stuff
-      self.nixosModules.HomeLabVMBoot
-      self.nixosModules.HomeLabVMDisko
+      self.nixosModules.vm-boot
+      self.nixosModules.vm-disko
       self.nixosModules.HomeLabVMSops
     ];
 
@@ -66,6 +66,7 @@
     nixcfgs = {
       username = "user";
       flake_host = "homelabvm";
+      vm_disk_device = "/dev/sda";
       impermanence.var_tmp = true;
       kernel_module_lock = true;
       kernel_lockdown = "none"; # Upstream broke kernel lockdown, needs signed modules that our kernel image does not carry

@@ -31,8 +31,8 @@
       self.nixosModules.HardeningSysCtl
 
       # host stuff
-      self.nixosModules.PublicVMBoot
-      self.nixosModules.PublicVMDisko
+      self.nixosModules.vm-boot
+      self.nixosModules.vm-disko
       self.nixosModules.PublicVMSops
     ];
 
@@ -96,6 +96,7 @@
     nixcfgs = {
       username = "user";
       flake_host = "publicvm";
+      vm_disk_device = "/dev/sda";
       impermanence.var_tmp = true;
       kernel_module_lock = true;
       kernel_lockdown = "none"; # Upstream broke kernel lockdown, needs signed modules that our kernel image does not carry
