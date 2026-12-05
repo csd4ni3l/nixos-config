@@ -67,8 +67,30 @@ jobs:
 
           bump pelican-wings
           bump dmemcg-booster
-          bump proton-drive-cli
-          bump ladybird
+
+          # NOTE: proton.me and apt.ladybird.org aren't supported by nix-update's
+          # auto-detection; fetch the latest version from their download pages.
+          proton_latest=$(curl -fsSL https://proton.me/download/drive/cli/index.html \
+            | grep -oE 'drive/cli/[0-9.]+/linux-x64/proton-drive' \
+            | sed -E 's#^drive/cli/([0-9.]+)/linux-x64/proton-drive$#\1#' \
+            | sort -u)
+          if [[ -z "${proton_latest}" ]]; then
+            echo "FAILED to read proton-drive-cli version feed"
+            failed+=("proton-drive-cli(feed)")
+          else
+            bump proton-drive-cli --version "${proton_latest}"
+          fi
+
+          ladybird_latest=$(curl -fsS https://apt.ladybird.org/dists/noble/main/binary-amd64/Packages 2>/dev/null \
+            | grep '^Version:' \
+            | head -n 1 \
+            | sed -E 's/^Version: ([0-9.]+)-.*/\1/')
+          if [[ -z "${ladybird_latest}" ]]; then
+            echo "FAILED to read ladybird version feed"
+            failed+=("ladybird(feed)")
+          else
+            bump ladybird --version "${ladybird_latest}"
+          fi
 
           # artcraft
           # NOTE: nightlies are prereleases whose tarball names differ from the
