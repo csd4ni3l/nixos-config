@@ -151,6 +151,7 @@ Scheduled Forgejo Actions under `.forgejo/workflows/` bump the version pins in t
 - **update-flake** (every 3 days): `nix flake update`, evals every host's toplevel, and always opens a PR with the update output, the `X/Y hosts passed` result, and any evaluation errors
 - **update-packages** (every 3 days): `nix-update` for `pkgs`, with old/new versions in the PR description
 - **update-containers** (every 3 days): bumps the fully pinned `Image=` tags with skopeo, with old/new tags in the PR description
+- **check** (every pull request): evals every host, checks the formatting of changed `.nix` files, and runs shellcheck over `scripts/`
 
 ## Mirrors
 

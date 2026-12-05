@@ -1,0 +1,35 @@
+name: check
+
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/joschi/forgejo-nix:latest@sha256:db8e7f1653966695d3aef3b749fd0d41e1aeb2d7e957b4e331f374fa7a8e137a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Format check
+        run: |
+          set -euo pipefail
+          # NOTE: only changed files are checked, so pre-existing formatting
+          # drift elsewhere in the repo does not block a pull request.
+          files=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.nix')
+          if [ -z "${files}" ]; then
+            echo "no nix files changed"
+            exit 0
+          fi
+          nix run nixpkgs#alejandra -- --check ${files}
+
+      - name: Shell check
+        run: |
+          set -euo pipefail
+          nix run nixpkgs#shellcheck -- scripts/*.sh
+
+      - name: Host evaluations
+        run: bash scripts/eval-hosts.sh

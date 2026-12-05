@@ -23,7 +23,9 @@ A hardened, dendritic NixOS configuration for one laptop and several VMs.
 
 Everything is modular through flake-parts and `import-tree`. CI is Forgejo Actions:
 scheduled workflows bump `flake.lock`, packages, and pinned container images, then
-open a PR. Routine version bumps are handled there; do not duplicate them unless asked.
+open a PR, and a `check` workflow gates pull requests on host evaluation,
+formatting, and shellcheck. `scripts/eval-hosts.sh` owns the host list. Routine version
+bumps are handled by the scheduled workflows; do not duplicate them unless asked.
 
 ## Directory Structure
 
