@@ -1,8 +1,5 @@
 {self, ...}: {
-  flake.nixosModules.Framework16Boot = {
-    pkgs,
-    ...
-  }: {
+  flake.nixosModules.Framework16Boot = {pkgs, ...}: {
     boot = {
       kernelPackages = pkgs.linuxPackages_latest; # NOTE: can't use hardened kernel as it disables user namespaces;
 

@@ -1,5 +1,5 @@
 {self, ...}: {
-  flake.nixosModules.HardeningMisc = { pkgs, ...}: {
+  flake.nixosModules.HardeningMisc = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [kernel-hardening-checker lynis];
 
     fileSystems."/proc" = {

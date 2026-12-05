@@ -1,13 +1,17 @@
 {self, ...}: {
-  flake.nixosModules.HardeningSUIDCheck = {config, lib, ...}: let
+  flake.nixosModules.HardeningSUIDCheck = {
+    config,
+    lib,
+    ...
+  }: let
     # NOTE: probably gonna avoid but safe to keep
     allowSetuid = [];
 
     offenders = builtins.filter (name: !(lib.elem name allowSetuid)) (
       builtins.filter (
         name:
-        (config.security.wrappers.${name}.setuid or false)
-        || (config.security.wrappers.${name}.setgid or false)
+          (config.security.wrappers.${name}.setuid or false)
+          || (config.security.wrappers.${name}.setgid or false)
       )
       (builtins.attrNames config.security.wrappers)
     );
