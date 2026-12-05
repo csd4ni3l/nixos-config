@@ -1,16 +1,15 @@
-# Renders a podman quadlet unit as a sops template, so the unit is written as
-# plain text into the user's quadlet directory and secrets can be interpolated
-# into it.
+# Renders podman quadlet units. Units are described as data and written either
+# as a sops template, so secrets can be interpolated, or as a plain home file.
 {
   lib,
   config,
   ...
 }: let
-  quadletDir = "${config.home.homeDirectory}/.config/containers/systemd";
+  quadletDir = ".config/containers/systemd";
 
   toLines = entries: lib.concatStringsSep "\n" entries;
 
-  render = {
+  renderContainer = {
     name,
     description,
     image,
@@ -33,6 +32,7 @@
     after ? ["network-online.target"],
     restart ? null,
     timeoutStartSec ? null,
+    install ? true,
   }: let
     unit = ["Description=${description}"] ++ map (w: "Wants=${w}") wants ++ map (a: "After=${a}") after;
 
@@ -54,7 +54,12 @@
       ++ (
         if health == null
         then []
-        else ["HealthCmd=${health.cmd}" "HealthInterval=${health.interval}" "HealthRetries=3" "HealthStartPeriod=${health.startPeriod}" "HealthTimeout=${health.timeout}"]
+        else
+          ["HealthCmd=${health.cmd}"]
+          ++ lib.optionals ((health.interval or null) != null) ["HealthInterval=${health.interval}"]
+          ++ lib.optionals ((health.retries or 3) != null) ["HealthRetries=${toString (health.retries or 3)}"]
+          ++ lib.optionals ((health.startPeriod or null) != null) ["HealthStartPeriod=${health.startPeriod}"]
+          ++ lib.optionals ((health.timeout or null) != null) ["HealthTimeout=${health.timeout}"]
       );
 
     service =
@@ -64,16 +69,44 @@
     sections =
       ["[Unit]\n${toLines unit}" "[Container]\n${toLines container}"]
       ++ lib.optionals (service != []) ["[Service]\n${toLines service}"]
-      ++ ["[Install]\n${toLines ["WantedBy=default.target"]}"];
+      ++ lib.optionals install ["[Install]\n${toLines ["WantedBy=default.target"]}"];
   in "${toLines sections}\n";
+
+  renderNetwork = {
+    name,
+    networkName ? name,
+    subnet ? null,
+    gateway ? null,
+    ipv6 ? null,
+  }: let
+    network =
+      ["NetworkName=${networkName}"]
+      ++ lib.optionals (subnet != null) ["Subnet=${subnet}"]
+      ++ lib.optionals (gateway != null) ["Gateway=${gateway}"]
+      ++ lib.optionals (ipv6 != null) ["IPv6=${toString ipv6}"];
+  in "[Network]\n${toLines network}\n";
 in {
-  # Returns a sops template for a quadlet unit named <name>.container.
-  mkQuadlet = spec: let
-    rendered = render spec;
-  in {
+  # renders the unit text directly, for modules that write it themselves
+  inherit renderContainer renderNetwork;
+
+  # sops template for the unit <name>.container, so secrets can be interpolated.
+  mkQuadlet = spec: {
     "${spec.name}-container" = {
-      path = "${quadletDir}/${spec.name}.container";
-      content = rendered;
+      path = "${config.home.homeDirectory}/${quadletDir}/${spec.name}.container";
+      content = renderContainer spec;
+    };
+  };
+
+  # Plain home file for the unit <name>.container, for units without secrets.
+  mkQuadletFile = spec: {
+    "${quadletDir}/${spec.name}.container" = {
+      text = renderContainer spec;
+    };
+  };
+
+  mkNetworkFile = spec: {
+    "${quadletDir}/${spec.name}.network" = {
+      text = renderNetwork spec;
     };
   };
 }
