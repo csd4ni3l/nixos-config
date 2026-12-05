@@ -8,7 +8,6 @@
     packages.proton-drive-cli = pkgs.callPackage ../pkgs/proton-drive-cli {};
     packages.ladybird = pkgs.callPackage ../pkgs/ladybird {};
 
-    # ArtCraft App Suite, (checking if this works out, if not, then i will remove it)
     packages.craft-wordcraft = pkgs.callPackage ../pkgs/craft/wordcraft.nix {};
     packages.craft-deckcraft = pkgs.callPackage ../pkgs/craft/deckcraft.nix {};
     packages.craft-gridcraft = pkgs.callPackage ../pkgs/craft/gridcraft.nix {};
