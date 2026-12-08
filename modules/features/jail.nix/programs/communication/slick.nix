@@ -13,12 +13,17 @@
           rm -f $out/share/applications/*.desktop 2>/dev/null || true
         '';
     });
+    # NOTE: slick pins electron_43 but Slack now bundles Electron 45; drop once upstream syncs the pin.
+    slick = pkgs.callPackage "${inputs.slick}/packaging/nix" {
+      src = inputs.slick;
+      electronPackage = pkgs.electron_45;
+    };
   in {
     nixcfgs.jail_dirs = [".cache/slick" ".config/slick"];
 
     environment.systemPackages = [
       slackNoDesktop
-      (jail.mkSandboxed inputs.slick.packages.${pkgs.system}.default "slick" (with jail.combinators; [
+      (jail.mkSandboxed slick "slick" (with jail.combinators; [
         keyring-access
         default
         network

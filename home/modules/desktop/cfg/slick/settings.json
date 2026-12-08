@@ -52,8 +52,21 @@
     },
     "LocalTime": {
       "enabled": true
+    },
+    "Australian": {
+      "enabled": true
+    },
+    "CharacterCounter": {
+      "enabled": true
+    },
+    "BetterHuddles": {
+      "enabled": true
+    },
+    "ChatTabs": {
+      "enabled": true
     }
   },
-  "lastSeenBuild": 158,
-  "theme": "nord"
+  "lastSeenBuild": 167,
+  "theme": "nord",
+  "whatsNewPopup": false
 }
