@@ -1,0 +1,170 @@
+{
+    "window-size": {
+        "width": 1274,
+        "height": 1548
+    },
+    "window-maximized": false,
+    "window-position": {
+        "x": 10,
+        "y": 10
+    },
+    "options": {
+        "tray": false,
+        "appVisible": true,
+        "autoUpdates": false,
+        "alwaysOnTop": false,
+        "hideMenu": false,
+        "hideMenuWarned": false,
+        "startAtLogin": false,
+        "disableHardwareAcceleration": false,
+        "removeUpgradeButton": false,
+        "restartOnConfigChanges": false,
+        "trayClickPlayPause": false,
+        "autoResetAppCache": false,
+        "resumeOnStart": true,
+        "likeButtons": "",
+        "swapLikeButtonsOrder": false,
+        "proxy": "",
+        "startingPage": "",
+        "overrideUserAgent": false,
+        "usePodcastParticipantAsArtist": false,
+        "themes": [
+            "/home/csd4ni3l/.config/pear-desktop/themes/Cosmic Cyan.css"
+        ]
+    },
+    "plugins": {
+        "notifications": {
+            "enabled": true
+        },
+        "video-toggle": {
+            "mode": "custom"
+        },
+        "precise-volume": {
+            "globalShortcuts": {}
+        },
+        "discord": {
+            "listenAlong": true
+        },
+        "do-not-track": {
+            "enabled": true
+        },
+        "downloader": {
+            "enabled": false
+        },
+        "equalizer": {
+            "enabled": true
+        },
+        "shortcuts": {
+            "enabled": true
+        },
+        "sponsorblock": {
+            "enabled": true
+        },
+        "in-app-menu": {
+            "enabled": true
+        },
+        "picture-in-picture": {
+            "enabled": true,
+            "alwaysOnTop": true,
+            "savePosition": true,
+            "saveSize": false,
+            "hotkey": "P",
+            "pip-position": [
+                10,
+                10
+            ],
+            "pip-size": [
+                450,
+                275
+            ],
+            "isInPiP": false,
+            "useNativePiP": true
+        },
+        "visualizer": {
+            "enabled": true,
+            "type": "vudio",
+            "butterchurn": {
+                "preset": "martin [shadow harlequins shape code] - fata morgana",
+                "blendTimeInSeconds": 2.7
+            },
+            "vudio": {
+                "effect": "lighting",
+                "accuracy": 128,
+                "lighting": {
+                    "maxHeight": 160,
+                    "maxSize": 12,
+                    "lineWidth": 1,
+                    "color": "#49f3f7",
+                    "shadowBlur": 2,
+                    "shadowColor": "rgba(244,244,244,.5)",
+                    "fadeSide": true,
+                    "prettify": false,
+                    "horizontalAlign": "center",
+                    "verticalAlign": "middle",
+                    "dottify": true
+                }
+            },
+            "wave": {
+                "animations": [
+                    {
+                        "type": "Cubes",
+                        "config": {
+                            "bottom": true,
+                            "count": 30,
+                            "cubeHeight": 5,
+                            "fillColor": {
+                                "gradient": [
+                                    "#FAD961",
+                                    "#F76B1C"
+                                ]
+                            },
+                            "lineColor": "rgba(0,0,0,0)",
+                            "radius": 20
+                        }
+                    },
+                    {
+                        "type": "Cubes",
+                        "config": {
+                            "top": true,
+                            "count": 12,
+                            "cubeHeight": 5,
+                            "fillColor": {
+                                "gradient": [
+                                    "#FAD961",
+                                    "#F76B1C"
+                                ]
+                            },
+                            "lineColor": "rgba(0,0,0,0)",
+                            "radius": 10
+                        }
+                    },
+                    {
+                        "type": "Circles",
+                        "config": {
+                            "lineColor": {
+                                "gradient": [
+                                    "#FAD961",
+                                    "#FAD961",
+                                    "#F76B1C"
+                                ],
+                                "rotate": 90
+                            },
+                            "lineWidth": 4,
+                            "diameter": 20,
+                            "count": 10,
+                            "frequencyBand": "base"
+                        }
+                    }
+                ]
+            }
+        },
+        "ambient-mode": {
+            "enabled": false
+        }
+    },
+    "__internal__": {
+        "migrations": {
+            "version": "3.12.0"
+        }
+    }
+}

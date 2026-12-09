@@ -79,6 +79,8 @@
 
       ".config/proxmox-backup/fingerprints"
       ".config/gtk-3.0/bookmarks"
+
+      ".config/pear-desktop/config.json"
     ];
   };
 }
