@@ -57,16 +57,15 @@
   ];
 
   # NOTE: Pear Desktop rewrites its config on start, so it cannot be a store
-  # symlink. The copy under /persist is what impermanence binds back in at boot,
-  # so it gets seeded here; the rest of the profile stays ephemeral.
+  # symlink. Seed the live file once so the app starts with this config; the
+  # directory is ephemeral, so in-app edits do not survive a reboot.
   home.activation.seedPearDesktopConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    persist="/persist${config.home.homeDirectory}/.config/pear-desktop/config.json"
     live="${config.home.homeDirectory}/.config/pear-desktop/config.json"
-    mkdir -p "$(dirname "$persist")" "$(dirname "$live")"
-    chown "${config.nixcfgs.username}" "$(dirname "$persist")" "$(dirname "$live")"
-    if [ ! -s "$persist" ]; then
-      install -m600 ${./cfg/pear-desktop/config.json} "$persist"
-      chown "${config.nixcfgs.username}" "$persist"
+    mkdir -p "$(dirname "$live")"
+    chown "${config.nixcfgs.username}" "$(dirname "$live")"
+    if [ ! -s "$live" ]; then
+      install -m600 ${./cfg/pear-desktop/config.json} "$live"
+      chown "${config.nixcfgs.username}" "$live"
     fi
   '';
 }
