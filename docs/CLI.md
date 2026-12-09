@@ -25,7 +25,7 @@ The terminal is kitty with 10000 lines of scrollback and no audio bell. Closing 
 
 | Alias | Runs | Note |
 | --- | --- | --- |
-| `cat` | `bat --style=plain --pager=never` | no file decoration, no paging |
+| `cat` | `bat --style=plain --paging=never` | no file decoration, no paging |
 | `cd` | `z` | zoxide, so `cd` is a jump, not a change |
 | `ls` | `eza` | |
 | `ll` | `eza -la` | |
@@ -40,7 +40,7 @@ The terminal is kitty with 10000 lines of scrollback and no audio bell. Closing 
 
 These only apply at a prompt. A script that shells out gets the real commands, which is why `cd` in a script is still an actual directory change.
 
-Some of these bite. `cat` is `bat` with paging off so piping works, so reading something long means running `bat --pager=always` yourself. `ls` is eza, which doesn't take every GNU ls option. `mount` and `umount` prompt because they go through `run0`, though desktop mounting uses udisks2 and never asks.
+Some of these bite. `cat` is `bat` with paging off so piping works, so reading something long means running `bat --paging=always` yourself. `ls` is eza, which doesn't take every GNU ls option. `mount` and `umount` prompt because they go through `run0`, though desktop mounting uses udisks2 and never asks.
 
 `ssh` is `kitten ssh`, there to ship kitty's terminfo over the connection. Run that from another terminal or a script and the `xterm-kitty` entry may not be there, in which case plain `ssh` is the fallback.
 

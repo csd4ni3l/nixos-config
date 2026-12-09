@@ -58,7 +58,7 @@
       '';
 
       shellAliases = {
-        cat = "bat --style=plain --pager=never";
+        cat = "bat --style=plain --paging=never";
         cd = "z";
         ls = "eza";
         top = "btop";
