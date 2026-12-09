@@ -75,7 +75,8 @@ On the laptop `EZA_COLORS` matches the Nord palette so file type colours fit. St
 | Media | ffmpeg, xorriso for discs and ISOs |
 | Language servers | pyright, nixd, nil |
 | Formatters | alejandra for Nix, tombi for TOML |
-| Editors | Zed and opencode, both sandboxed |
+| Editors | Zed, sandboxed |
+| Agents | opencode and freehand, both sandboxed |
 | Secrets | sops, age |
 
 Zed has extensions for HTML, log, Nix, TOML, Dockerfile, SQL, Make, Go, Hackatime and Nord. Panels dock left, agent sidebar on the right.
@@ -142,5 +143,5 @@ Some system-wide settings change what works in a terminal:
 - `io_uring` is off system wide, so anything built on `liburing` dies with `EPERM`.
 - Kernel messages never reach the console. `loglevel=0` and `quiet` mean an empty boot log, so `journalctl -kf` from another tty is how you watch the kernel.
 - No kernel modules load after boot. Everything needed is preloaded, so new hardware means a rebuild.
-- opencode and Zed are sandboxed, and so is anything they spawn a shell for. See [SANDBOXING.md](SANDBOXING.md).
+- opencode, freehand and Zed are sandboxed, and so is anything they spawn a shell for. See [SANDBOXING.md](SANDBOXING.md).
 - Three bad `run0` prompts lock privileged operations out for thirty minutes on the laptop, same counter as login. See [HARDENING.md](HARDENING.md).

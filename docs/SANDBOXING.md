@@ -47,7 +47,7 @@ Traffic goes through `xdg-dbus-proxy`, which the wrapper starts on the host befo
 
 `org.freedesktop.portal.*` is what makes file choosers, printing and dialogs work. It's also the widest gap in the policy, because the glob pulls the Secret portal in with it.
 
-opencode gets nothing here. It uses `common-access` instead of `gui-base`, so there's no proxy and no session bus.
+opencode and freehand get nothing here. They use `common-access` instead of `gui-base`, so there's no proxy and no session bus.
 
 ## Network
 
@@ -91,6 +91,7 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | OBS | no | `~/Videos/OBS`, `~/.config/obs-studio` | local only, no streaming |
 | Obsidian | no | `~/Documents/ObsidianVault` | `try-rw-bind`, missing vault isn't an error |
 | opencode | yes | its own config, cache, share and state, WakaTime config, plus `$PWD` | `mount-cwd` combinator |
+| freehand | yes | `~/.freehand`, plus `$PWD` | `mount-cwd` combinator |
 | Fedora Media Writer | no | nothing writable, reads `~/Downloads` | full `/dev`, writes images to drives |
 | GNOME Calculator | no | nothing | settings live in dconf |
 | Monero GUI | yes | `~/.bitmonero`, `~/.p2pool`, `~/Documents/Monero` | |

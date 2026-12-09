@@ -43,6 +43,7 @@ Sandboxed apps are covered in [SANDBOXING.md](SANDBOXING.md). The jailed apps se
 | Zed | code editor | yes |
 | Ghidra | reverse engineering | yes |
 | opencode | coding agent | yes |
+| freehand | coding agent | yes |
 | Anime Game Launcher | launcher for the Honkai and Genshin games | yes |
 | GeForce Infinity | GeForce NOW client | yes |
 | Prism Launcher | Minecraft | yes |
