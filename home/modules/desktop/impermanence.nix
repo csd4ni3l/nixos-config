@@ -55,8 +55,7 @@
       ".local/share/wordcraft"
       ".local/state/dms"
 
-      ".freehand/skills"
-      ".freehand/workspaces"
+      ".freehand"
 
       ".wakatime"
       ".ssh"
@@ -72,10 +71,6 @@
       ".local/share/opencode/opencode-stable.db"
 
       ".local/state/opencode/model.json"
-
-      ".freehand/AGENTS.md"
-      ".freehand/auth.json"
-      ".freehand/config.json"
 
       ".config/proxmox-backup/fingerprints"
       ".config/gtk-3.0/bookmarks"
