@@ -67,6 +67,7 @@ jobs:
 
           bump pelican-wings
           bump dmemcg-booster
+          bump freehand
 
           # NOTE: proton.me and apt.ladybird.org aren't supported by nix-update's
           # auto-detection; fetch the latest version from their download pages.

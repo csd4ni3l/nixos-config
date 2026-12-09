@@ -7,6 +7,7 @@
     packages."geforce-infinity" = pkgs.callPackage ../pkgs/geforce-infinity {};
     packages.proton-drive-cli = pkgs.callPackage ../pkgs/proton-drive-cli {};
     packages.ladybird = pkgs.callPackage ../pkgs/ladybird {};
+    packages.freehand = pkgs.callPackage ../pkgs/freehand {};
 
     packages.craft-wordcraft = pkgs.callPackage ../pkgs/craft/wordcraft.nix {};
     packages.craft-deckcraft = pkgs.callPackage ../pkgs/craft/deckcraft.nix {};
