@@ -45,9 +45,11 @@
       curl \
       wget
 
+    # NOTE: keep-id maps the deploy uid (1001) in; root-owned .local breaks the log writer
     RUN printf 'export PATH="$HOME/.local/bin:$PATH"\n' > /home/user/.profile \
       && cp /home/user/.profile /home/user/.bashrc \
-      && mkdir -p /home/user/.local/bin
+      && mkdir -p /home/user/.local/bin /home/user/.local/state \
+      && chown -R 1001:100 /home/user/.local
 
     ENV HOME=/home/user
     ENV SHELL=/bin/bash
