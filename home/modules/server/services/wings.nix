@@ -31,7 +31,7 @@
         data: "/var/lib/pelican/volumes"
         archive_directory: "/var/lib/pelican/archives"
         backup_directory: "/var/lib/pelican/backups"
-        tmp_directory: "/tmp/pelican"
+        tmp_directory: "/var/lib/pelican/tmp"
         username: "guest"
         timezone: "Europe/Budapest"
         user:
