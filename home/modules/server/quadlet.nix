@@ -50,7 +50,6 @@
       ++ map (t: "Tmpfs=${t}") tmpfs
       ++ lib.optionals (shmSize != null) ["ShmSize=${shmSize}"]
       ++ lib.optionals (workingDirectory != null) ["SetWorkingDirectory=${workingDirectory}"]
-      ++ map (e: "ExecStartPre=${e}") execStartPre
       ++ (
         if health == null
         then []
@@ -64,7 +63,8 @@
 
     service =
       lib.optionals (restart != null) ["Restart=${restart}"]
-      ++ lib.optionals (timeoutStartSec != null) ["TimeoutStartSec=${timeoutStartSec}"];
+      ++ lib.optionals (timeoutStartSec != null) ["TimeoutStartSec=${timeoutStartSec}"]
+      ++ map (e: "ExecStartPre=${e}") execStartPre;
 
     sections =
       ["[Unit]\n${toLines unit}" "[Container]\n${toLines container}"]
