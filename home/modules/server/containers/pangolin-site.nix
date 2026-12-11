@@ -12,7 +12,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "pangolin-site";
     description = "Pangolin Site";
-    image = "docker.io/fosrl/pangolin-cli:0.23.0";
+    image = "docker.io/fosrl/pangolin-cli:0.24.2";
     network = "host";
     environment = [
       "PANGOLIN_ENDPOINT=${config.sops.placeholder."newt-pangolin-endpoint"}"

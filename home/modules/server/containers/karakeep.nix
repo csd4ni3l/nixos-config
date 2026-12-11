@@ -8,7 +8,7 @@
   karakeep = quadlet.mkQuadlet {
     name = "karakeep";
     description = "Karakeep";
-    image = "ghcr.io/karakeep-app/karakeep:0.35.0";
+    image = "ghcr.io/karakeep-app/karakeep:0.36.0";
     network = "karakeep.network";
     ports = ["127.0.0.1:63001:3000"];
     volumes = ["%h/containers/karakeep/data:/data:Z"];

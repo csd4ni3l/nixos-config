@@ -22,7 +22,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "pangolin";
       description = "Pangolin Control Panel";
-      image = "docker.io/fosrl/pangolin:1.27.2";
+      image = "docker.io/fosrl/pangolin:1.28.3";
       network = "pangolin.network";
       volumes = ["%h/containers/pangolin/config:/app/config:Z"];
       health = {
@@ -36,7 +36,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "crowdsec";
       description = "CrowdSec";
-      image = "docker.io/crowdsecurity/crowdsec:v1.8.2";
+      image = "docker.io/crowdsecurity/crowdsec:v1.8.3";
       network = "pangolin.network";
       ports = ["127.0.0.1:8080:8080"];
       exec = "-t";
@@ -63,7 +63,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "gerbil";
       description = "Gerbil Tunnel";
-      image = "docker.io/fosrl/gerbil:1.6.0";
+      image = "docker.io/fosrl/gerbil:1.6.1";
       network = "pangolin.network";
       after = ["network-online.target" "pangolin.service"];
       capabilities = ["NET_ADMIN"];
@@ -84,7 +84,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "traefik";
       description = "Traefik Reverse Proxy";
-      image = "docker.io/traefik:v3.8.0";
+      image = "docker.io/traefik:v3.8.2";
       network = "gerbil.container";
       after = ["network-online.target" "pangolin.service" "crowdsec.service"];
       exec = "--configFile=/etc/traefik/traefik_config.yml";
