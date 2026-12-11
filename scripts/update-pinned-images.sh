@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bump pinned container Image= tags in quadlet modules, leaving the edits in
+# Bump pinned container image tags in quadlet modules, leaving the edits in
 # the working tree for the workflow to commit.
 
 set -euo pipefail
@@ -37,11 +37,11 @@ changed=false
 for entry in "${entries[@]}"; do
   IFS='|' read -r file repo prefix pattern suffix <<<"$entry"
 
-  line=$(grep -m1 -E "^[[:space:]]*Image=${repo}:" "$file") || {
-    echo "error: no Image= line for ${repo} in ${file}" >&2
+  line=$(grep -m1 -E "^[[:space:]]*image = \"${repo}:" "$file") || {
+    echo "error: no image line for ${repo} in ${file}" >&2
     exit 1
   }
-  current=$(sed -E "s|^[[:space:]]*Image=${repo}:||" <<<"$line" | tr -d '[:space:]')
+  current=$(sed -E "s|^[[:space:]]*image = \"${repo}:||; s|\";.*$||" <<<"$line" | tr -d '[:space:]')
   [[ -n $current ]] || {
     echo "error: ${repo} in ${file} has no tag to bump" >&2
     exit 1
@@ -62,7 +62,7 @@ for entry in "${entries[@]}"; do
     continue
   fi
 
-  sed -i -E "s|(^[[:space:]]*Image=${repo}:).*|\1${candidate}|" "$file"
+  sed -i -E "s|(^[[:space:]]*image = \"${repo}:)[^\"]*|\1${candidate}|" "$file"
   echo "${repo}: ${current} -> ${candidate}"
   changed=true
 done

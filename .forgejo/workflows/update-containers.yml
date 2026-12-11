@@ -48,7 +48,7 @@ jobs:
           git push --force origin automation/update-containers
 
           {
-            echo 'Scheduled bump of the pinned `Image=` tags.'
+            echo 'Scheduled bump of the pinned container image tags.'
             echo
             if grep -q ' -> ' container-update.log; then
               echo '### Image updates'
