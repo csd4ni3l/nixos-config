@@ -53,7 +53,7 @@
   libfido2,
 }: let
   pname = "fluxer-canary";
-  version = "2026.1205.230414";
+  version = "2026.1209.174130";
 
   runtimeLibs = [
     alsa-lib
@@ -108,7 +108,7 @@ in
 
     src = fetchurl {
       url = "https://pkgs.fluxer.com/desktop/canary/linux/x64/${version}/deb";
-      hash = "sha256-ZpmFbbZTtbzHtIPePE/Ui6cwU1SjTib8mTkXZrCtqhY=";
+      hash = "sha256-DbCbwEAwgrYtxhxTxJvVXz8/pQ6yYCspsJnorpawhGo=";
     };
 
     nativeBuildInputs = [dpkg autoPatchelfHook makeWrapper];
