@@ -12,26 +12,26 @@
   mornyeSrc = pkgs.fetchFromGitHub {
     owner = "mornyeapp";
     repo = "Mornye-Python";
-    rev = "dcff676b234b3a1e4ee4a7ee65443d74a70032d8";
-    hash = "sha256-YUV7vD/p3osIu0RIWbOyrF2A8m89TuduzGTVKjN80K8=";
+    rev = "24a28453b3c18ebe25a3888538f920625948d91c";
+    hash = "sha256-BeQ7YevA0hgE7ev8TROaXpjf7Ilt+wq2LuID/ohxj0w=";
   };
 
-  # Pinned at Mornye-Extension e9d2499688f77d8cbc224c1c1a1fe2ccfdb94555.
+  # Pinned at Mornye-Extension f296e68a18428a94a97df5c65b43efe604abe92f.
   tideSflx = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/e9d2499688f77d8cbc224c1c1a1fe2ccfdb94555/extensions/tidal-web.sflx";
-    hash = "sha256-DyPwNLLzjnLQerzLl06305z0CcVllzXldFOA/+KBYJQ=";
+    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/tidal-web.sflx";
+    hash = "sha256-l7877SixyPto0ZUdUNURDvJ6Z9yC0rkmSyIwlsnhH9E=";
   };
   deezerSflx = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/e9d2499688f77d8cbc224c1c1a1fe2ccfdb94555/extensions/deezer.sflx";
-    hash = "sha256-KYxE134E9bKWCesgaBU/I+QYuQVcRLIZrF25iI4OXDQ=";
+    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/deezer.sflx";
+    hash = "sha256-hvPvsQaMLMB/4ZfeYjli5tNcFxZppzLHLLTGvnfPQ9I=";
   };
   qobuzSflx = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/e9d2499688f77d8cbc224c1c1a1fe2ccfdb94555/extensions/qobuz-web.sflx";
-    hash = "sha256-wpvfn4FuXqq1lWVS9yNr6bGOiSVc4sObdoHSTzWM3pc=";
+    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/qobuz-web.sflx";
+    hash = "sha256-sJgZzIPKyTc8tZckYyL/Uq6BYhTmTjA7xUkaxEWy3Tg=";
   };
   utilitiesSflx = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/e9d2499688f77d8cbc224c1c1a1fe2ccfdb94555/extensions/utilities.sflx";
-    hash = "sha256-30JywTX2ElwP2E/FDs6TQAjqRRsZ+cmYjkXrWBK1XrQ=";
+    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/utilities.sflx";
+    hash = "sha256-a2y3FzhtTjJvkQi8VlQY5hT6NDR3w9d/WMgxtLnrj/k=";
   };
 
   # Unpack on build, injecting _registry_sha256 so installed manifests match
@@ -95,7 +95,7 @@
   '';
 
   containerfile = pkgs.writeText "mornye-Containerfile" ''
-    FROM docker.io/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    FROM docker.io/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
     ENV PYTHONDONTWRITEBYTECODE=1 \
         PYTHONUNBUFFERED=1 \
