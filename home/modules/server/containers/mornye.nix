@@ -13,7 +13,7 @@
     owner = "mornyeapp";
     repo = "Mornye-Python";
     rev = "24a28453b3c18ebe25a3888538f920625948d91c";
-    hash = "sha256-BeQ7YevA0hgE7ev8TROaXpjf7Ilt+wq2LuID/ohxj0w=";
+    hash = "sha256-RXuis0mILx2PWgd9iKhkAojyJVa/mQiUXOPJ6eKN8nk=";
   };
 
   # Pinned at Mornye-Extension f296e68a18428a94a97df5c65b43efe604abe92f.
