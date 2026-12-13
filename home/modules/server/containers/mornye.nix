@@ -33,6 +33,10 @@
     url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/utilities.sflx";
     hash = "sha256-a2y3FzhtTjJvkQi8VlQY5hT6NDR3w9d/WMgxtLnrj/k=";
   };
+  ytmSflx = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/mornyeapp/Mornye-Extension/f296e68a18428a94a97df5c65b43efe604abe92f/extensions/ytmusic-spotiflac.sflx";
+    hash = "sha256-pLNFSROQV3E3RS8TPs3/8qtm6oUO5aDx5yHOevpbCM8=";
+  };
 
   # Unpack on build, injecting _registry_sha256 so installed manifests match
   # registry metadata.
@@ -55,6 +59,7 @@
       unpack deezer ${deezerSflx}
       unpack qobuz-web ${qobuzSflx}
       unpack utilities ${utilitiesSflx}
+      unpack ytmusic-spotiflac ${ytmSflx}
     '';
 
   # MORNYE_REGISTRIES is unset, so the registry cannot overwrite the pins.
@@ -92,6 +97,7 @@
     seed ${pinnedExtensions}/deezer
     seed ${pinnedExtensions}/qobuz-web
     seed ${pinnedExtensions}/utilities
+    seed ${pinnedExtensions}/ytmusic-spotiflac
   '';
 
   containerfile = pkgs.writeText "mornye-Containerfile" ''
