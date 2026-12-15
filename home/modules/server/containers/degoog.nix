@@ -12,7 +12,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "degoog";
     description = "Degoog selfhosted search aggregator";
-    image = "ghcr.io/degoog-org/degoog:1.2.0";
+    image = "ghcr.io/degoog-org/degoog:1.3.0";
     wants = ["network-online.target"];
     environment = [
       "TZ=Europe/Budapest"
