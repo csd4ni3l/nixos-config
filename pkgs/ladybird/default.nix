@@ -21,6 +21,7 @@
   libxrender,
   libxkbcommon,
   mesa,
+  pipewire,
   vulkan-loader,
   wayland,
   xcbutil,
@@ -33,11 +34,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "ladybird";
-  version = "2026.49.0";
+  version = "2026.51.1";
 
   src = fetchurl {
     url = "https://apt.ladybird.org/pool/main/l/ladybird/ladybird_${finalAttrs.version}-1~ubuntu24.04_amd64.deb";
-    hash = "sha256-NVYxzpXVvLixv7To6v0odBMiTozm10mW37ejj4dmfAg=";
+    hash = "sha256-/2Ri12CF9l0HXyzqv/sXaZQjtgow4aeAUzcPXuh+q7U=";
   };
 
   nativeBuildInputs = [
@@ -62,6 +63,7 @@ stdenv.mkDerivation (finalAttrs: {
     libxkbcommon
     libxrandr
     libxrender
+    pipewire
     vulkan-loader
     wayland
     xcbutil
@@ -89,6 +91,7 @@ stdenv.mkDerivation (finalAttrs: {
     libxrandr
     libxrender
     mesa
+    pipewire
     vulkan-loader
     wayland
     xcbutil
@@ -124,12 +127,12 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm644 usr/share/applications/org.ladybird.Ladybird.desktop \
       "$out/share/applications/org.ladybird.Ladybird.desktop"
     substituteInPlace "$out/share/applications/org.ladybird.Ladybird.desktop" \
-      --replace-fail "/opt/ladybird/bin/Ladybird" "/run/current-system/sw/bin/ladybird"
+      --replace-fail "/opt/ladybird/bin/ladybird" "/run/current-system/sw/bin/ladybird"
 
     install -Dm644 usr/share/dbus-1/services/org.ladybird.Ladybird.service \
       "$out/share/dbus-1/services/org.ladybird.Ladybird.service"
     substituteInPlace "$out/share/dbus-1/services/org.ladybird.Ladybird.service" \
-      --replace-fail "/opt/ladybird/bin/Ladybird" "/run/current-system/sw/bin/ladybird"
+      --replace-fail "/opt/ladybird/bin/ladybird" "/run/current-system/sw/bin/ladybird"
 
     install -Dm644 usr/share/icons/hicolor/scalable/apps/org.ladybird.Ladybird.svg \
       "$out/share/icons/hicolor/scalable/apps/org.ladybird.Ladybird.svg"
@@ -140,7 +143,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postInstall = ''
-    makeWrapper "$out/ladybird/bin/Ladybird" "$out/bin/ladybird" \
+    makeWrapper "$out/ladybird/bin/ladybird" "$out/bin/ladybird" \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath finalAttrs.runtimeLibs}" \
       --set QT_PLUGIN_PATH "$out/ladybird/Qt6/plugins"
   '';
