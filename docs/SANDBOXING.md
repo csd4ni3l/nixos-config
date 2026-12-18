@@ -81,6 +81,7 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | GeForce Infinity | yes | `~/.config/geforce-infinity`, `~/.config/GeForce Infinity`, `~/Downloads` | X11, keyring access, controllers |
 | Prism Launcher | yes | `~/.local/share/PrismLauncher` | X11 for Minecraft |
 | ProtonPlus | yes | `~/.local/share/Steam`, `~/.steam` | |
+| Heroic Games Launcher | yes | `~/.config/heroic`, `~/.local/state/Heroic`, `~/Games/Heroic`, `~/Downloads`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | X11, keyring access, controllers |
 | Steam | yes | `~/.local/share/Steam`, `~/.steam`, `~/Downloads`, `~/.local/share/anime-game-launcher`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | see below |
 | Kdenlive | no | `~/Videos`, reads `~/Music` and `~/Pictures` | |
 | Audacity | no | `~/Music`, `~/Documents/Audacity4`, `~/.config/audacity`, `~/.local/share/audacity` | reads `~/Downloads` and `~/Videos` |
@@ -153,7 +154,7 @@ The jail shares your uid. It stops an app reading your files without asking. It 
 
 No seccomp filtering. jail.nix has an `add-seccomp` combinator and this config doesn't use it, so any syscall the kernel allows is available. Namespaces and mount isolation are the whole boundary.
 
-X11 isn't isolated. Ghidra, Orca Slicer, Prism Launcher and Steam use `unsafe-x11`, and GeForce Infinity gets the display through `DISPLAY` and the X11 socket. An X11 client can reach any other window in the session and the display itself through Xwayland. Treat all of those as trusted.
+X11 isn't isolated. Ghidra, Orca Slicer, Prism Launcher, Steam and Heroic Games Launcher use `unsafe-x11`, and GeForce Infinity gets the display through `DISPLAY` and the X11 socket. An X11 client can reach any other window in the session and the display itself through Xwayland. Treat all of those as trusted.
 
 `--dev-bind /dev /dev` is a full device grant. Firefox has it because `nixcfgs.firefox_full_dev_access = true`, Fedora Media Writer has it unconditionally since it writes raw images. That covers cameras and microphones. Setting the option to `false` limits Firefox to a FIDO token, but which can not be hotplugged due to bubblewrap restrictions. GeForce Infinity binds `/dev/input` and the hidraw nodes for controllers.
 

@@ -48,6 +48,7 @@ Sandboxed apps are covered in [SANDBOXING.md](SANDBOXING.md). The jailed apps se
 | Prism Launcher | Minecraft | yes |
 | ProtonPlus | installs Proton versions for Steam | yes |
 | Steam | games | yes |
+| Heroic Games Launcher | GOG, Epic Games and Amazon Games launcher | yes |
 | GNOME Text Editor | plain text, and the default for source files | no |
 | Nautilus | file manager | no |
 | Loupe | image viewer | no |
@@ -103,6 +104,7 @@ Default search engine is `degoog`, self-hosted on homelabvm, aliased `@dg`. Norm
 | Piece | What it does |
 | --- | --- |
 | Steam | sandboxed, see SANDBOXING.md |
+| Heroic Games Launcher | GOG, Epic Games and Amazon Games, sandboxed, needs `~/.config/heroic`, `~/Games/Heroic`, `~/.local/state/Heroic` and `/run/media` |
 | ProtonPlus | installs specific Proton versions, sandboxed, needs `~/.steam` and `~/.local/share/Steam` |
 | gamescope | the nested compositor games run inside |
 | gamemode | CPU governor and priority while a game runs |

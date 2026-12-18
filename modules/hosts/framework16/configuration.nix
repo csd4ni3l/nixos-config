@@ -60,6 +60,7 @@
       self.nixosModules.GeForceInfinity
       self.nixosModules.Ghidra
       self.nixosModules.GnomeCalculator
+      self.nixosModules.HeroicGamesLauncher
       self.nixosModules.Kdenlive
       self.nixosModules.MoneroGui
       self.nixosModules.NicotinePlus
