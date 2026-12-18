@@ -47,7 +47,7 @@ Traffic goes through `xdg-dbus-proxy`, which the wrapper starts on the host befo
 
 `org.freedesktop.portal.*` is what makes file choosers, printing and dialogs work. It's also the widest gap in the policy, because the glob pulls the Secret portal in with it.
 
-opencode and freehand get nothing here. They use `common-access` instead of `gui-base`, so there's no proxy and no session bus.
+freehand gets nothing here. It uses `common-access` instead of `gui-base`, so there's no proxy and no session bus.
 
 ## Network
 
@@ -90,7 +90,6 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | Pear Desktop | yes | `~/.config/pear-desktop` | YouTube Music, own MPRIS name for media keys |
 | OBS | no | `~/Videos/OBS`, `~/.config/obs-studio` | local only, no streaming |
 | Obsidian | no | `~/Documents/ObsidianVault` | `try-rw-bind`, missing vault isn't an error |
-| opencode | yes | its own config, cache, share and state, WakaTime config, plus `$PWD` | `mount-cwd` combinator |
 | freehand | yes | `~/.freehand`, plus `$PWD` | `mount-cwd` combinator |
 | Fedora Media Writer | no | nothing writable, reads `~/Downloads` | full `/dev`, writes images to drives |
 | GNOME Calculator | no | nothing | settings live in dconf |
@@ -167,5 +166,3 @@ Zed has all of `~/Projects` and Ghidra all of `~/Projects/Programming`, both wri
 This is an app-level boundary. A compromised app that finds a kernel or D-Bus bug isn't stopped by it. AppArmor or SELinux would help and neither is on NixOS yet.
 
 Only framework16 is sandboxed. The VMs are headless.
-
-zsh doesn't work inside the opencode jail. Home Manager puts the zsh config in `~/.config/zsh`, which isn't bound there, so zsh falls back to `/bin/sh`, which is bash. Zed binds that directory, which is why its terminal is fine.
