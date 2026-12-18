@@ -10,6 +10,7 @@
       "programs"
       "retro-game-roms"
       "Templates"
+      "Games/Heroic"
 
       ".rustup"
 
@@ -29,11 +30,13 @@
       ".config/vectorcraft"
       ".config/wordcraft"
       ".config/dms"
+      ".config/heroic"
       ".config/niri"
 
       ".local/bin"
 
       ".local/state/wireplumber"
+      ".local/state/Heroic"
 
       ".local/share/audacity"
       ".local/share/zoxide"
