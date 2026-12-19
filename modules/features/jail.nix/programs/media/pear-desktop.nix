@@ -18,7 +18,7 @@
 
         # NOTE: required for MPRIS / media keys
         (dbus {
-          own = ["org.mpris.MediaPlayer2.YouTubeMusic"];
+          own = ["org.mpris.MediaPlayer2.YoutubeMusic.*"];
         })
       ]))
     ];
