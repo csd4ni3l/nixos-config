@@ -21,9 +21,8 @@
         "init_on_free=1" # Fill freed pages and heap objects with zeroes, mitigating use-after-free vulnerabilities.
         "iommu=force"
         "intel_iommu=on"
-        "amd_iommu=force_isolation" # Mitigate DMA attacks by enabling IOMMU.
         "iommu.passthrough=0" # Disable IOMMU bypass.
-        "iommu.strict=1" # Synchronously invalidate IOMMU hardware TLBs.
+        "iommu.strict=0" # NOTE: lazy TLB invalidation avoids GPU ring hangs suspected from strict invalidation churn on the 4GB VRAM carveout.
         "kvm_amd.sev=1"
         "kvm_amd.sev_es=1"
         "kvm_amd.sev_snp=1" # Enable AMD Secure Encrypted Virtualization (SEV) and extensions.
