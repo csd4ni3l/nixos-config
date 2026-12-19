@@ -9,6 +9,7 @@
     nixcfgs.jail_dirs = [
       ".local/share/Steam"
       ".steam"
+      ".config/Mangohud"
       ".cache/mesa_shader_cache"
       ".cache/mesa_shader_cache_db"
       ".cache/radv_builtin_shaders"
@@ -36,6 +37,7 @@
 
           (rw-bind (noescape "~/.local/share/Steam") (noescape "~/.local/share/Steam"))
           (rw-bind (noescape "~/.steam") (noescape "~/.steam"))
+          (rw-bind (noescape "~/.config/Mangohud") (noescape "~/.config/Mangohud"))
           (rw-bind (noescape "~/Downloads") (noescape "~/Downloads"))
           (try-rw-bind (noescape "/run/media") (noescape "/run/media"))
 
