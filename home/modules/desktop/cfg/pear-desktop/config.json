@@ -160,6 +160,9 @@
         },
         "ambient-mode": {
             "enabled": false
+        },
+        "unobtrusive-player": {
+            "enabled": true
         }
     },
     "__internal__": {
