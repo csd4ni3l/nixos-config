@@ -8,7 +8,7 @@
   in {
     nixcfgs.jail_dirs = [
       ".config/heroic"
-      ".config/Mangohud"
+      ".config/MangoHud"
       ".local/state/Heroic"
       "Games/Heroic"
       ".cache/mesa_shader_cache"
@@ -33,7 +33,7 @@
         (try-ro-bind "/etc/pipewire" "/etc/pipewire")
 
         (rw-bind (noescape "~/.config/heroic") (noescape "~/.config/heroic"))
-        (rw-bind (noescape "~/.config/Mangohud") (noescape "~/.config/Mangohud"))
+        (rw-bind (noescape "~/.config/MangoHud") (noescape "~/.config/MangoHud"))
         (rw-bind (noescape "~/.local/state/Heroic") (noescape "~/.local/state/Heroic"))
         (rw-bind (noescape "~/Games/Heroic") (noescape "~/Games/Heroic"))
         (rw-bind (noescape "~/Downloads") (noescape "~/Downloads"))

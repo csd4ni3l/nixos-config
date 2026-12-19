@@ -9,7 +9,7 @@
     configFile."obs-studio/global.ini".source = ./cfg/obs-studio/global.ini;
     configFile."obs-studio/user.ini".source = ./cfg/obs-studio/user.ini;
     configFile."slick/slick/settings.json".source = ./cfg/slick/settings.json;
-    configFile."Mangohud".source = ./cfg/mangohud;
+    configFile."MangoHud".source = ./cfg/mangohud;
     configFile."pear-desktop/themes".source = ./cfg/pear-desktop/themes;
   };
 
