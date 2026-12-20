@@ -183,7 +183,6 @@ in {
       timeout = "10s";
     };
     execStartPre = ["${seedExtensions}"];
-    restart = "on-failure";
     timeoutStartSec = "900";
   };
 

@@ -31,7 +31,8 @@
     health ? null,
     wants ? [],
     after ? ["network-online.target"],
-    restart ? null,
+    restart ? "always",
+    restartSec ? "5s",
     timeoutStartSec ? null,
     install ? true,
   }: let
@@ -65,6 +66,7 @@
 
     service =
       lib.optionals (restart != null) ["Restart=${restart}"]
+      ++ lib.optionals (restartSec != null) ["RestartSec=${restartSec}"]
       ++ lib.optionals (timeoutStartSec != null) ["TimeoutStartSec=${timeoutStartSec}"]
       ++ map (e: "ExecStartPre=${e}") execStartPre;
 

@@ -22,6 +22,5 @@ in {
     ];
     volumes = ["${config.home.homeDirectory}/containers/degoog:/app/data:Z"];
     ports = ["127.0.0.1:65001:4444"];
-    restart = "always";
   };
 }

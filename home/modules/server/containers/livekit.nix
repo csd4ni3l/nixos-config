@@ -37,6 +37,5 @@ in {
     volumes = ["%h/containers/livekit/config/livekit.yaml:/etc/livekit.yaml:ro,Z"];
     exec = "--config /etc/livekit.yaml";
     wants = ["network-online.target"];
-    restart = "always";
   };
 }

@@ -24,6 +24,5 @@ in {
       "NTFY_CACHE_DURATION=12h"
       "TZ=Europe/Budapest"
     ];
-    restart = "on-failure";
   };
 }

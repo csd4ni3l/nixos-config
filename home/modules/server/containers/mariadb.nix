@@ -23,6 +23,5 @@ in {
     ];
     volumes = ["${config.home.homeDirectory}/containers/mariadb:/config:Z"];
     ports = ["3306:3306"];
-    restart = "always";
   };
 }

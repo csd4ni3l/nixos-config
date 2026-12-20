@@ -19,6 +19,5 @@ in {
       "%h/containers/nginx-proxy-manager/data:/data:Z"
       "%h/containers/nginx-proxy-manager/letsencrypt:/etc/letsencrypt:Z"
     ];
-    restart = "on-failure";
   };
 }

@@ -158,6 +158,5 @@ in {
       "ND_PLUGINS_ENABLED=true"
       "ND_LYRICSPRIORITY=\".lrc,.srt,.txt,embedded,nd-lyrics\""
     ];
-    restart = "on-failure";
   };
 }

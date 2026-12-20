@@ -27,7 +27,6 @@
       "EMBEDDING_DIMENSIONS=4096"
       "EMBEDDING_ENABLE_AUTO_INDEXING=true"
     ];
-    restart = "on-failure";
   };
 
   meilisearch = quadlet.mkQuadlet {
@@ -40,7 +39,6 @@
       "MEILI_NO_ANALYTICS=true"
       "MEILI_MASTER_KEY=${config.sops.placeholder."karakeep-meili-master-key"}"
     ];
-    restart = "on-failure";
   };
 in {
   homelab.containerDirs = [
@@ -64,6 +62,5 @@ in {
       image = "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2";
       network = "karakeep.network";
       exec = "--disable-gpu --disable-dev-shm-usage --hide-scrollbars --disable-blink-features=AutomationControlled --window-size=1440,900";
-      restart = "on-failure";
     };
 }

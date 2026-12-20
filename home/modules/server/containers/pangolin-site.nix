@@ -26,6 +26,5 @@ in {
       startPeriod = "30s";
       timeout = "5s";
     };
-    restart = "always";
   };
 }

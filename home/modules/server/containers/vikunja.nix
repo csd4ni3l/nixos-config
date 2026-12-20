@@ -26,6 +26,5 @@ in {
       "%h/containers/vikunja/files:/app/vikunja/files"
       "%h/containers/vikunja/db:/db"
     ];
-    restart = "always";
   };
 }

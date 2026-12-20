@@ -25,7 +25,6 @@ in {
       "POSTGRES_USER=freshrss"
       "POSTGRES_PASSWORD=${config.sops.placeholder."freshrss-postgres-password"}"
     ];
-    restart = "always";
   };
 
   home.file =
@@ -50,6 +49,5 @@ in {
         "%h/containers/freshrss/data:/config/www/freshrss/data:Z"
         "%h/containers/freshrss/extensions:/config/www/freshrss/extensions:Z"
       ];
-      restart = "always";
     };
 }

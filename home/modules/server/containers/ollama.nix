@@ -18,6 +18,5 @@ in {
       "OLLAMA_HOST=0.0.0.0:11434"
       "OLLAMA_MAX_LOADED_MODELS=1"
     ];
-    restart = "always";
   };
 }

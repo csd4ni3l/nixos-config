@@ -10,6 +10,5 @@ in {
     description = "IT Tools container";
     image = "ghcr.io/sharevb/it-tools:2026.11.22";
     ports = ["127.0.0.1:57001:8080"];
-    restart = "always";
   };
 }

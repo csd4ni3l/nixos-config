@@ -85,7 +85,6 @@ in {
         "/home/${config.home.username}/containers/open-terminal/workdir:/workdir"
       ];
       environment = ["OPEN_TERMINAL_FILE_BROWSER_ROOT=/workdir"];
-      restart = "on-failure";
       timeoutStartSec = "300";
     };
 }

@@ -42,7 +42,6 @@ in {
       "API_KEY=${config.sops.placeholder."wyzebridge-api-key"}"
       "MODEL_OVERRIDES=${config.sops.placeholder."wyzebridge-camera-name"}:is_webrtc=true"
     ];
-    restart = "on-failure";
     # NOTE: no [Install] section on purpose, the unit is not enabled.
     install = false;
   };

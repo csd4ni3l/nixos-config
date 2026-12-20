@@ -13,6 +13,5 @@ in {
     image = "docker.io/openwebui/open-webui:0.14.0";
     ports = ["127.0.0.1:64001:8080"];
     volumes = ["%h/containers/openwebui:/app/backend/data:Z"];
-    restart = "always";
   };
 }

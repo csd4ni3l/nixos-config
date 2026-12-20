@@ -54,6 +54,5 @@ in {
       "%h/containers/pelican/plugins:/var/www/html/plugins"
       "%h/containers/pelican/Caddyfile:/etc/caddy/Caddyfile"
     ];
-    restart = "always";
   };
 }

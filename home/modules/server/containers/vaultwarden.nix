@@ -19,6 +19,5 @@ in {
       "DOMAIN=${config.sops.placeholder."vaultwarden-domain"}"
       "SIGNUPS_ALLOWED=false"
     ];
-    restart = "on-failure";
   };
 }

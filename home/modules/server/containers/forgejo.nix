@@ -69,6 +69,5 @@ in {
       "FORGEJO__packages__ENABLED=true"
       "FORGEJO__mailer__ENABLED=false"
     ];
-    restart = "always";
   };
 }

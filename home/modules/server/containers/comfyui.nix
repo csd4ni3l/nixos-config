@@ -33,6 +33,5 @@ in {
       "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True"
     ];
     shmSize = "4g";
-    restart = "always";
   };
 }

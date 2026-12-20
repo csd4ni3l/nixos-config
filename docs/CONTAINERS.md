@@ -16,7 +16,7 @@ Changes get picked up on their own. Home Manager activation reloads systemd and 
 
 Nothing self-updates. Images are pinned to explicit tags, bumped by `scripts/update-pinned-images.sh` through a scheduled PR, and applied on rebuild. Two images sit out of the bump on purpose, meilisearch because Karakeep is tested against a specific version, and website because CI builds it. The three local builds are pinned by digest.
 
-Restart policies split almost evenly, 17 containers on `always` and 13 on `on-failure`. The `always` ones are what you'd notice being down.
+Every container runs with `Restart=always` and a 5s `RestartSec`, set by the quadlet helper. None of them are one-shot jobs, so a clean exit should still bring the service back. Stop one with `systemctl --user stop <name>.service`; `podman stop` bypasses systemd and the unit restarts.
 
 ## Users
 
@@ -159,7 +159,7 @@ Hosts update by hand, no automatic rebuild timer anywhere. `rebuild` pulls the r
 1. New file in `home/modules/server/containers/`, named after the service.
 2. Declare `homelab.containerDirs` with every path you plan to mount, so the directories exist and belong to you.
 3. If it needs credentials: `sops.secrets` for the values, then a `sops.templates` unit written to `~/.config/containers/systemd/<name>.container` and referenced through `config.sops.placeholder`.
-4. `home.file.".config/containers/systemd/<name>.container"` with the unit: `After=network-online.target`, `ContainerName`, `Image`, `Restart=on-failure`, `WantedBy=default.target`.
+4. `home.file.".config/containers/systemd/<name>.container"` with the unit: `After=network-online.target`, `ContainerName`, `Image`, `WantedBy=default.target`. The helper adds `Restart=always` and `RestartSec=5s`.
 5. `PublishPort=127.0.0.1:5xxxx:<container port>` on a port nobody else has. Never bind a web service to a real interface.
 6. Import the module in the right `home/deploy-<host>.nix` or `home/guest-<host>.nix`.
 7. Open a firewall port on the host only if something genuinely has to connect from outside, and only ever on the VPS.

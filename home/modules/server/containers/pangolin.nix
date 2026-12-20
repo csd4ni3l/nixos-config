@@ -31,7 +31,6 @@ in {
         retries = 15;
         timeout = "10s";
       };
-      restart = "always";
     }
     // quadlet.mkQuadletFile {
       name = "crowdsec";
@@ -58,7 +57,6 @@ in {
         startPeriod = "30s";
         timeout = "5s";
       };
-      restart = "on-failure";
     }
     // quadlet.mkQuadletFile {
       name = "gerbil";
@@ -79,7 +77,6 @@ in {
       ];
       exec = "--reachableAt=http://gerbil:3004 --generateAndSaveKeyTo=/var/config/key --remoteConfig=http://pangolin:3001/api/v1/";
       volumes = ["%h/containers/pangolin/config:/var/config:Z"];
-      restart = "always";
     }
     // quadlet.mkQuadletFile {
       name = "traefik";
@@ -92,6 +89,5 @@ in {
         "%h/containers/pangolin/config/traefik:/etc/traefik:ro,Z"
         "%h/containers/pangolin/config/letsencrypt:/letsencrypt:Z"
       ];
-      restart = "always";
     };
 }

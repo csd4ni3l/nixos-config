@@ -217,7 +217,6 @@ in {
     execStartPre = [
       "${pkgs.podman}/bin/podman build --build-arg MORNYE_MCP_FINGERPRINT=${mornyeMcpFingerprint} -t localhost/mcp-gateway:latest -f ${containerfile} ${gatewayContext}"
     ];
-    restart = "on-failure";
     timeoutStartSec = "900";
   };
 }
