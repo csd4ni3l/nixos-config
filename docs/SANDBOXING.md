@@ -81,8 +81,8 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | GeForce Infinity | yes | `~/.config/geforce-infinity`, `~/.config/GeForce Infinity`, `~/Downloads` | X11, keyring access, controllers |
 | Prism Launcher | yes | `~/.local/share/PrismLauncher` | X11 for Minecraft |
 | ProtonPlus | yes | `~/.local/share/Steam`, `~/.steam` | |
-| Heroic Games Launcher | yes | `~/.config/heroic`, `~/.config/Mangohud`, `~/.local/state/Heroic`, `~/Games/Heroic`, `~/Downloads`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | X11, keyring access, controllers |
-| Steam | yes | `~/.local/share/Steam`, `~/.steam`, `~/.config/Mangohud`, `~/Downloads`, `~/.local/share/anime-game-launcher`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | see below |
+| Heroic Games Launcher | yes | `~/.config/heroic`, `~/.config/MangoHud`, `~/.local/state/Heroic`, `~/Games/Heroic`, `~/Downloads`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | X11, keyring access, controllers |
+| Steam | yes | `~/.local/share/Steam`, `~/.steam`, `~/.config/MangoHud`, `~/Downloads`, `~/.local/share/anime-game-launcher`, `/run/media`, `/sys`, four shader cache dirs, input and hidraw devices | see below |
 | Kdenlive | no | `~/Videos`, reads `~/Music` and `~/Pictures` | |
 | Audacity | no | `~/Music`, `~/Documents/Audacity4`, `~/.config/audacity`, `~/.local/share/audacity` | reads `~/Downloads` and `~/Videos` |
 | mpv | yes | nothing writable, reads `~/Music`, `~/Videos`, `~/Projects`, `~/Documents`, `~/Downloads`, `/run/media` | |
