@@ -1,7 +1,8 @@
 {self, ...}: {
   flake.nixosModules.gaming = {
     pkgs,
-    inputs,
+    config,
+    lib,
     ...
   }: {
     programs = {
@@ -11,14 +12,15 @@
 
     boot.kernelModules = ["ntsync"];
 
-    environment.systemPackages = with pkgs; [
-      amdgpu_top
-      dxvk
-      mangohud
-      vulkan-tools
-      wine
-      self.packages.${pkgs.system}.dmemcg-booster
-    ];
+    environment.systemPackages =
+      (with pkgs; [
+        dxvk
+        mangohud
+        vulkan-tools
+        wine
+        self.packages.${pkgs.system}.dmemcg-booster
+      ])
+      ++ lib.optionals (!config.nixcfgs.nvidia) [pkgs.amdgpu_top];
 
     systemd.packages = [self.packages.${pkgs.system}.dmemcg-booster];
 

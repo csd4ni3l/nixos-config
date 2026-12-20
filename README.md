@@ -1,4 +1,4 @@
-My hardened dendritic NixOS configuration for my laptop & VMs. Every host runs the mainline kernel. Lots of hardening options, modern Wayland, and plenty of tools and apps.
+My hardened dendritic NixOS configuration for my laptop, desktop tower & VMs. Every host runs the mainline kernel. Lots of hardening options, modern Wayland, and plenty of tools and apps.
 
 - **Config Layout:** Dendritic, everything is modular
 - **Secrets:** Managed by sops, using post-quantum age encryption
@@ -34,6 +34,19 @@ My hardened dendritic NixOS configuration for my laptop & VMs. Every host runs t
   
   The security part of this configuration is currently incomplete, as NixOS does not currently have stable MAC (Mandatory Access Control) support. Similar sandboxing is being done using jail.nix. Once AppArmor as well as apparmor.d will stabilize on NixOS, it will be implemented for maximum security.
 
+## Rig
+  - **Desktop:** headless tower with an NVIDIA GPU and a KWin virtual display; greetd autologins to Plasma, no local greeter
+  - **Services:** ollama and ComfyUI as rootless podman quadlets under `deploy` with NVIDIA CDI. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
+  - **Inference API:** authenticated nginx endpoints on TCP 11435 (ollama OpenAI API), 8189 (ComfyUI) and 8191 (`POST /free`), LAN only
+  - **Gaming:** Steam, Heroic, Prism, ProtonPlus, AAGL, MangoHud, GameMode and Gamescope, streamed to framework16 with Sunshine and Moonlight
+  - **Desktop apps:** Firefox, OBS Studio, mpv, Kate, Dolphin, Konsole, Gwenview, Okular, Ark, KCalc, Proton VPN, Mission Center
+  - **Bootloader:** systemd-boot
+  - **File System:** raw ext4, impermanence with `/` tmpfs and `/persist`
+  - **Kernel:** Linux Mainline, NVIDIA modules preloaded at boot, runtime module lock on
+  - **System Hardening:** same kernel, sysctl and module blacklist as framework16, no SUID, run0, DNSCrypt, closed firewall (SSH and Moonlight), no MAC. See [docs/HARDENING.md](docs/HARDENING.md)
+  - **Users:** `user` (uid 1000, wheel, run0, SSH, owns the session and games) and `deploy` (uid 1001, linger, containers, no run0). No `guest`
+  - **CLI/TUI:** same terminal stack and Nord theme as framework16
+
 ## PublicVM, AnotherPublicVM, HomeLabVM & VPS
   - **Containers**: Rootless podman. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
   - **Users**: privileged user for management, unprivileged deploy/guest user for deployment
@@ -48,11 +61,12 @@ My hardened dendritic NixOS configuration for my laptop & VMs. Every host runs t
 
 ## Installation
 
-Installation is done with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere). framework16 has its disko layout in `modules/hosts/framework16/disko.nix`; the VMs share `vm-disko` and pick their disk through `nixcfgs.vm_disk_device`. nixos-anywhere runs disko for you. This wipes the disk. `/` is a tmpfs and only `/persist` survives a reboot.
+Installation is done with [nixos-anywhere](https://github.com/nix-community/nixos-anywhere). framework16 has its disko layout in `modules/hosts/framework16/disko.nix`, rig has its own single-disk raw ext4 layout in `modules/hosts/rig/disko.nix`, and the VMs share `vm-disko` and pick their disk through `nixcfgs.vm_disk_device`. nixos-anywhere runs disko for you. This wipes the disk. `/` is a tmpfs and only `/persist` survives a reboot.
 
 | Host | Disk | Login user | Secrets | SSH |
 | --- | --- | --- | --- | --- |
 | `framework16` | `/dev/nvme0n1` (LUKS) | `csd4ni3l` | `modules/hosts/framework16/secrets.yml` | no |
+| `rig` | `/dev/nvme0n1` | `user` | `modules/hosts/rig/secrets/*.yml` | yes |
 | `vps` | `/dev/vda` | `user` | `modules/hosts/vps/secrets/*.yml` | yes |
 | `anotherpublicvm` | `/dev/sda` | `user` | `modules/hosts/anotherpublicvm/secrets/*.yml` | yes |
 | `homelabvm` | `/dev/sda` | `user` | `modules/hosts/homelabvm/secrets/*.yml` | yes |
@@ -82,6 +96,8 @@ sops updatekeys modules/hosts/vps/secrets/deploy.yml
 ```
 
 framework16 keeps everything in one file, so there you only run `sops updatekeys modules/hosts/framework16/secrets.yml`.
+
+rig has separate key groups for `user` and `deploy`.
 
 Edit a secret with:
 
@@ -130,6 +146,17 @@ nix run github:nix-community/nixos-anywhere -- \
 ```
 
 framework16 boots with limine and Secure Boot. Enroll the generated keys in firmware (use `sbctl`) before you expect it to boot on its own. The target's SSH host key changes after install, so clear the old entry with `ssh-keygen -R <address>`.
+
+For rig, stage a key for both `user` and `deploy` using the steps above, then install. This wipes `/dev/nvme0n1`:
+
+```
+nix run github:nix-community/nixos-anywhere -- \
+  --flake .#rig \
+  --extra-files ./extra \
+  --chown /persist/home/user/.config/sops/age 1000:100 \
+  --chown /persist/home/deploy/.config/sops/age 1001:100 \
+  --target-host root@<address>
+```
 
 ### Proxmox VM Recommended/Tested Setup
 - **BIOS: `OVMF (UEFI)` instead of `SeaBIOS`. (REQUIRED)**

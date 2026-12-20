@@ -16,17 +16,17 @@ Changes get picked up on their own. Home Manager activation reloads systemd and 
 
 Nothing self-updates. Images are pinned to explicit tags, bumped by `scripts/update-pinned-images.sh` through a scheduled PR, and applied on rebuild. Two images sit out of the bump on purpose, meilisearch because Karakeep is tested against a specific version, and website because CI builds it. The three local builds are pinned by digest.
 
-Restart policies split almost evenly, 15 containers on `always` and 13 on `on-failure`. The `always` ones are what you'd notice being down.
+Restart policies split almost evenly, 17 containers on `always` and 13 on `on-failure`. The `always` ones are what you'd notice being down.
 
 ## Users
 
 | User | UID | Runs | Role |
 | --- | --- | --- | --- |
-| `user` | 1000 | your login, the only user allowed over SSH | interactive work |
-| `deploy` | 1001 | the normal services | the container user, no root, no SSH |
+| `user` | 1000 | your login, the only user allowed over SSH | interactive work; on rig the Plasma/Steam/Sunshine session and games |
+| `deploy` | 1001 | the normal services, including ollama and ComfyUI on rig | the container user, no root, no SSH |
 | `guest` | 1002 | Wings, the Forgejo runner, the Pangolin Site connector on anotherpublicvm | untrusted workloads: third party game servers and CI jobs |
 
-`deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm and publicvm. `guest` is on publicvm and anotherpublicvm, which has no `deploy` user at all since nothing there needs one.
+`deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm, publicvm and rig. `guest` is on publicvm and anotherpublicvm, which has no `deploy` user at all since nothing there needs one. rig has no `guest` and keeps `user` at uid 1000 so the USB-C Steam library is owned identically on both machines.
 
 That split is the security boundary. A Pelican server or a Forgejo Actions job runs as `guest`, so it can't read `/home/deploy`, can't read `deploy`'s sops secrets, and can't touch the containers `deploy` runs. The `guest` services get matching hardening: `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` limited to their state directories, `NoNewPrivileges`, `RestrictNamespaces` and `ProtectProc=invisible`.
 
@@ -55,6 +55,9 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | homelabvm | deploy | degoog | `127.0.0.1:65001` | Google free search |
 | homelabvm | deploy | mcp-gateway, mornye, open-terminal | none | inside OpenWebUI's network |
 | homelabvm | deploy | wyzebridge | `127.0.0.1:50001` and up | Wyze devices to RTSP, five ports, imported but not working yet |
+| rig | deploy | ollama | `127.0.0.1:11434` | local LLM API |
+| rig | deploy | comfyui | `127.0.0.1:8188` | image generation UI and API |
+| rig | deploy | rig-ai | `127.0.0.1:8190` | model eviction API behind nginx `8191` |
 | publicvm | deploy | pangolin-site | host network | Pangolin Site connector, the tunnel agent |
 | publicvm | deploy | pelican-panel | `127.0.0.1:55001` | game server panel |
 | publicvm | deploy | forgejo | `127.0.0.1:59001` | git |
@@ -108,6 +111,24 @@ The upstream image drops privileges through `setgroups`, which a rootless namesp
 mcp-gateway is local for the same reason, baking its backends in at build time so nothing gets fetched at runtime. Mornye follows the same pattern: its extensions get pinned at build time and seeded into the data volume before the container starts.
 
 navidrome has a plain user service next to it that keeps playlists in sync when files change. It runs a script from the Nix store, not from the music directory, so nothing writable by open-terminal can become host-executed code. The service gets `ProtectSystem=strict`, `ProtectHome=read-only`, a single `ReadWritePaths` entry for the music directory, `NoNewPrivileges`, `RestrictNamespaces` and an `AF_UNIX`-only address family list.
+
+## rig, the GPU services
+
+`deploy` runs ollama on `127.0.0.1:11434` and ComfyUI on `127.0.0.1:8188`. Both are pinned (`docker.io/ollama/ollama:0.40.25`, `docker.io/yanwk/comfyui-boot:cu126-slim-20261215`) and covered by `scripts/update-pinned-images.sh`. ComfyUI gets `HF_TOKEN` from `hf-token` in `modules/hosts/rig/secrets/deploy.yml` through `config.sops.placeholder`.
+
+GPU access uses NVIDIA CDI: `hardware.nvidia-container-toolkit.enable` generates `/run/cdi/nvidia-container-toolkit.json` at boot and both quadlets pass `PodmanArgs=--device nvidia.com/gpu=all`. `deploy` is in `video` and `render`, so rootless podman can open the devices.
+
+The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for ollama (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. `POST /free` on `8191` unloads ollama models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable Ollama or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
+
+Before a game, unload the models without root:
+
+```
+curl -s http://127.0.0.1:11434/api/generate \
+  -d '{"model":"<model>","keep_alive":0}'
+curl -s -X POST http://127.0.0.1:8188/free
+```
+
+The containers keep running and only the model memory is freed. `user` owns the session and Steam library; the USB-C card mounts under `/run/media`.
 
 ## publicvm and anotherpublicvm, the untrusted side
 

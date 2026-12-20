@@ -23,7 +23,7 @@ From the jail.nix base plus the shared `common-access` and `gui-base` combinator
 | Locale | `LANG` and `LOCALE_ARCHIVE` |
 | User info | `SHELL`, `USER`, `LOGNAME` when set |
 | Wayland | compositor socket, pipewire and pulse sockets |
-| GPU | `/dev/dri`, `/sys/dev/char`, `/run/opengl-driver` |
+| GPU | `/dev/dri`, `/dev/nvidia*` when present, `/sys/dev/char`, `/run/opengl-driver` |
 | Fonts and cursor | `/etc/fonts`, `~/.config/fontconfig`, `~/.config/dconf`, `XCURSOR_*` |
 | GTK and Qt config | `~/.config/gtk-2.0`, `gtk-3.0`, `gtk-4.0`, read only |
 | Cache | private tmpfs at `~/.cache` |

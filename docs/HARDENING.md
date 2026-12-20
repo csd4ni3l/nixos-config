@@ -1,24 +1,24 @@
 ## What runs where
 
-| Control | framework16 | vps | homelabvm | publicvm | anotherpublicvm |
-| --- | --- | --- | --- | --- | --- |
-| Kernel params and module blacklist | yes | yes | yes | yes | yes |
-| Runtime module lock | yes | yes | yes | yes | yes |
-| `security.protectKernelImage` | yes | yes | yes | yes | yes |
-| SecureBlue sysctl set | yes | yes | yes | yes | yes |
-| Systemd service hardening | yes | yes | yes | yes | yes |
-| No SUID, run0 instead of sudo | yes | yes | yes | yes | yes |
-| `/proc` with `hidepid=2` | yes | yes | yes | yes | yes |
-| Fixed machine-id | yes | yes | yes | yes | yes |
-| NTS time with chrony | yes | yes | yes | yes | yes |
-| Random MAC addresses | yes | no | no | no | no |
-| USBGuard | yes | no | no | no | no |
-| PAM faillock | yes | no | no | no | no |
-| SUID removal for `fusermount3` and `qemu-bridge-helper` | yes | no | no | no | no |
-| Bluetooth service hardening | yes | no | no | no | no |
-| CrowdSec | no | yes, as a container | no | no | no |
+| Control | framework16 | vps | homelabvm | publicvm | anotherpublicvm | rig |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kernel params and module blacklist | yes | yes | yes | yes | yes | yes |
+| Runtime module lock | yes | yes | yes | yes | yes | yes |
+| `security.protectKernelImage` | yes | yes | yes | yes | yes | yes |
+| SecureBlue sysctl set | yes | yes | yes | yes | yes | yes |
+| Systemd service hardening | yes | yes | yes | yes | yes | yes |
+| No SUID, run0 instead of sudo | yes | yes | yes | yes | yes | yes |
+| `/proc` with `hidepid=2` | yes | yes | yes | yes | yes | yes |
+| Fixed machine-id | yes | yes | yes | yes | yes | yes |
+| NTS time with chrony | yes | yes | yes | yes | yes | yes |
+| Random MAC addresses | yes | no | no | no | no | no |
+| USBGuard | yes | no | no | no | no | no |
+| PAM faillock | yes | no | no | no | no | no |
+| SUID removal for `fusermount3` and `qemu-bridge-helper` | yes | no | no | no | no | FUSE only |
+| Bluetooth service hardening | yes | no | no | no | no | no |
+| CrowdSec | no | yes, as a container | no | no | no | no |
 
-framework16 is the machine you carry around and plug random things into, so it gets USB device control, login lockout and MAC randomisation. The VMs are keys-only SSH servers where most of that would just get in the way.
+framework16 is the machine you carry around and plug random things into, so it gets USB device control, login lockout and MAC randomisation. The VMs are keys-only SSH servers where most of that would just get in the way. rig is the headless desktop tower: it has no local greeter (greetd autologins to Plasma for Sunshine on a KWin virtual display) and its NVIDIA modules are preloaded at boot because the runtime module lock blocks late modprobes.
 
 ## Kernel
 
@@ -40,7 +40,7 @@ With those gone, kernel side NFS, CIFS, 9p and squashfs mounts don't exist. User
 
 ### Runtime module lock
 
-`security.lockKernelModules` is true everywhere, so once you boot, nothing else loads. framework16 carries a long preload list covering storage, audio, GPU, wifi, firewall and the Framework EC. New hardware means extending that list, and the VMs need a built in virtio SCSI controller and network card for the same reason, since a module loaded after boot arrives too late for root or networking.
+`security.lockKernelModules` is true everywhere, so once you boot, nothing else loads. framework16 carries a long preload list covering storage, audio, GPU, wifi, firewall and the Framework EC. rig carries its own covering storage, audio, Ethernet, nvidia, nvidia_modeset, nvidia_drm, nvidia_uvm, input, uinput and firewall. New hardware means extending that list, and the VMs need a built in virtio SCSI controller and network card for the same reason, since a module loaded after boot arrives too late for root or networking. The rootless NVIDIA containers depend on `/run/cdi/nvidia-container-toolkit.json`, generated at boot by `nvidia-container-toolkit-cdi-generator.service` once the preloaded modules have created the device nodes.
 
 ## sysctl
 
@@ -73,7 +73,7 @@ These land in `/etc/sysctl.d/65-hardening.conf`, the SecureBlue set plus a few o
 | `gnome-keyring-daemon` | `cap_ipc_lock=ep` |
 | `newuidmap`, `newgidmap` | `cap_setuid`/`cap_setgid=ep` |
 
-`nosuid` is set on `/`, `/persist` and `/boot`, plus `/nix` on the VMs. framework16 leaves `/nix` exec only, since `nosuid` there would drop the capabilities above. And the kernel ignores file capabilities on a `nosuid` filesystem, so those capabilities do nothing on the VMs and FUSE is unavailable. Rootless podman doesn't care either way, it uses native overlay.
+`nosuid` is set on `/`, `/persist` and `/boot`, plus `/nix` on the VMs. framework16 and rig leave `/nix` exec only, since `nosuid` there would drop the capabilities above. On rig, `kwin_wayland` is a capability wrapper (`cap_sys_nice+ep`) and `fusermount3` keeps `cap_sys_admin=ep`; neither is SUID. And the kernel ignores file capabilities on a `nosuid` filesystem, so those capabilities do nothing on the VMs and FUSE is unavailable. Rootless podman doesn't care either way, it uses native overlay.
 
 `sudo` still exists as a symlink to `run0` and doesn't understand sudo options. Anything that leaned on the SUID bit has no equivalent here.
 
@@ -99,11 +99,11 @@ The approach has been to add the hardening, see what breaks, then back off that 
 
 ## Network
 
-Firewall on, closed by default. Only the VPS opens anything: TCP `22, 80, 443, 3306, 42712`, UDP `21820, 42712, 51820, 63536`, and UDP `50000-50200` for LiveKit media. `22` is SSH, `80/443` are Pangolin/Gerbil/Traefik, `42712` is the tunnel control channel, `51820/21820/63536` are WireGuard/tunnel UDP, `3306` is MariaDB for the Pelican panel, which reaches it over the internet from publicvm, and `50000-50200` carries the WebRTC media. homelabvm allows TCP `80/443` (NPM, from the ISP LAN). publicvm and anotherpublicvm open nothing beyond SSH; their only ingress is the tunnel back to the VPS.
+Firewall on, closed by default. The VPS opens TCP `22, 80, 443, 3306, 42712`, UDP `21820, 42712, 51820, 63536`, and UDP `50000-50200` for LiveKit media. `22` is SSH, `80/443` are Pangolin/Gerbil/Traefik, `42712` is the tunnel control channel, `51820/21820/63536` are WireGuard/tunnel UDP, `3306` is MariaDB for the Pelican panel, which reaches it over the internet from publicvm, and `50000-50200` carries the WebRTC media. homelabvm allows TCP `80/443` (NPM, from the ISP LAN). publicvm and anotherpublicvm open nothing beyond SSH; their only ingress is the tunnel back to the VPS. rig opens SSH and Moonlight's Sunshine ports (TCP `47984, 47989, 47990, 48010`, UDP `47998, 47999, 48000, 48002, 48010`). There is no Pangolin connector or Tailscale. The ollama and ComfyUI containers stay on loopback; an nginx proxy on rig exposes ollama on TCP `11435`, ComfyUI on `8189` and the `rig-ai` `POST /free` route on `8191` to private LAN ranges, all behind a bearer token from sops.
 
 DNS goes through dnscrypt-proxy with a fixed resolver list. No split DNS, no per app filtering. Anything ignoring `/etc/resolv.conf` walks straight past it, which covers containers with hardcoded DNS and apps with built in DoH.
 
-SSH is keys only, with root login, password auth and forwarding all disabled. `AllowUsers` is the login user only, so `deploy` and `guest` are reachable with `run0 su` and never over SSH. No forwarding means anything bound to localhost on a VM gets reached through Tailscale or the reverse proxy instead.
+SSH is keys only, with root login, password auth and forwarding all disabled. `AllowUsers` is the login user only, so `deploy` and `guest` are reachable with `run0 su` and never over SSH. On rig `user` is uid 1000 in `wheel`, `networkmanager`, `uinput`, `video`, `render` and `input`; `deploy` is uid 1001 in `video` and `render` only, with `linger` and no wheel. No forwarding means anything bound to localhost on a VM gets reached through Tailscale or the reverse proxy instead.
 
 CrowdSec runs on the VPS as a rootless podman quadlet, reading the proxy logs. See [CONTAINERS.md](CONTAINERS.md).
 
@@ -137,7 +137,7 @@ What persists is short and deliberate. System wide that's NetworkManager connect
 
 The persistence mounts are hidden slave mounts, so a container or jail only sees them if it explicitly asks. That isn't hiding data, a jail that binds a persistence path still gets the contents.
 
-Secure Boot on the laptop runs through Limine with checksum validation, and keys need enrolling before it boots unattended, so a fresh install comes up once for that. The VMs use systemd-boot with the editor disabled and no Secure Boot, which is why the README asks you to turn it off in the Proxmox BIOS.
+Secure Boot on the laptop runs through Limine with checksum validation, and keys need enrolling before it boots unattended, so a fresh install comes up once for that. The VMs use systemd-boot with the editor disabled and no Secure Boot, which is why the README asks you to turn it off in the Proxmox BIOS. rig uses systemd-boot and the same impermanent layout on one raw ext4 disk, with `/` on tmpfs and `/persist` persisted; it only holds games and model data, so it is not encrypted.
 
 With a clean `/` there's no crash kernel, no old initrds and no forensic leftovers, which makes post mortem debugging harder.
 
@@ -169,8 +169,10 @@ No per app network policy. Jails with network share the host namespace, so there
 
 The hardened memory allocator is off because it broke browsers, so malloc hardening is whatever nixpkgs ships.
 
-faillock, USBGuard and MAC randomisation are absent on the servers.
+faillock, USBGuard and MAC randomisation are absent on the servers and rig.
 
 Much of this leans on hardware assumptions, so new hardware means going back through it.
 
 Rootless podman depends on user namespaces. A future kernel or sysctl change restricting unprivileged namespaces stops every container on every host at once.
+
+On rig desktop apps and games run unsandboxed directly as `user`; there is no jail.nix wrapper on that host. On rig the GPU is shared between the CDI containers and games through a KWin virtual display. There is no GPU isolation between ollama, ComfyUI and a game session, so free the AI models before streaming. Host RAM is smaller than a 19 GB GGUF, so ollama depends on the GPU holding the weights; long contexts or CPU offload fall back to slow page faults.

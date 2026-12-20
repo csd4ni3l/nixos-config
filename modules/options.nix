@@ -12,6 +12,35 @@
     options.nixcfgs.firefox_full_dev_access = lib.mkEnableOption "firefox_full_dev_access";
     options.nixcfgs.kernel_module_lock = lib.mkEnableOption "kernel_module_lock";
 
+    options.nixcfgs.nvidia = lib.mkEnableOption "NVIDIA GPU support";
+
+    options.nixcfgs.sandbox = lib.mkOption {
+      default = true;
+      example = false;
+      type = lib.types.bool;
+      description = ''
+        Whether to wrap desktop apps and games with jail.nix bubblewrap sandboxes.
+      '';
+    };
+
+    options.nixcfgs.dms_greeter = lib.mkOption {
+      default = true;
+      example = false;
+      type = lib.types.bool;
+      description = ''
+        Whether to enable the Dux greeter for local logins.
+      '';
+    };
+
+    options.nixcfgs.desktop_extras = lib.mkOption {
+      default = true;
+      example = false;
+      type = lib.types.bool;
+      description = ''
+        Whether to include the extra desktop app integrations, packages and persisted state used on framework16.
+      '';
+    };
+
     options.nixcfgs.kernel_lockdown = lib.mkOption {
       default = "confidentiality";
       example = "integrity";

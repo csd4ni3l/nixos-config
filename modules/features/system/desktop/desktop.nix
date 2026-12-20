@@ -10,20 +10,19 @@
       inputs.dux-greeter.nixosModules.default
     ];
 
-    xdg.portal.extraPortals = [
-      pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-gnome
-    ];
+    xdg.portal.extraPortals =
+      [pkgs.xdg-desktop-portal-gtk]
+      ++ lib.optional config.programs.niri.enable pkgs.xdg-desktop-portal-gnome;
     xdg.portal.enable = true;
     xdg.portal.config.common.default = "*";
 
-    boot.initrd.kernelModules = ["amdgpu"];
+    boot.initrd.kernelModules = lib.optionals (!config.nixcfgs.nvidia) ["amdgpu"];
 
     # NOTE: disable unneeded speech-dispatcher
     services.speechd.enable = lib.mkForce false;
 
     programs.dms-greeter = {
-      enable = true;
+      enable = config.nixcfgs.dms_greeter;
       compositor.name = "niri";
       compositor.customConfig = ''
         input {
@@ -50,22 +49,28 @@
       liberation_ttf
     ];
 
-    environment.systemPackages = with pkgs; [
-      nautilus
-      gvfs
-      file-roller
-      ffmpeg
-      loupe # image viewer
-      pavucontrol
-      xwayland-satellite
-      glib
-      libmtp
-      usbutils
-      lshw
-      pciutils
-      wl-mirror
-      openvpn
-    ];
+    environment.systemPackages =
+      (
+        with pkgs;
+          [
+            gvfs
+            ffmpeg
+            glib
+            libmtp
+            usbutils
+            lshw
+            pciutils
+            wl-mirror
+            openvpn
+          ]
+          ++ lib.optionals config.programs.niri.enable [xwayland-satellite]
+      )
+      ++ lib.optionals config.nixcfgs.desktop_extras [
+        pkgs.nautilus
+        pkgs.file-roller
+        pkgs.loupe # image viewer
+        pkgs.pavucontrol
+      ];
 
     # Fix expected SSL cert file path from tools like uv's python
     environment.etc.certfile = {
@@ -75,7 +80,9 @@
 
     programs.niri.enable = true;
 
-    systemd.user.services.niri.enableDefaultPath = false;
+    systemd.user.services = lib.mkIf config.programs.niri.enable {
+      niri.enableDefaultPath = false;
+    };
 
     services = {
       logind.settings = {

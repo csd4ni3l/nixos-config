@@ -1,74 +1,80 @@
-{pkgs, ...}: {
+{
+  lib,
+  config,
+  ...
+}: {
   home.persistence."/persist" = {
     hideMounts = true;
-    directories = [
-      "Music"
-      "Pictures"
-      "Documents"
-      "Projects"
-      "Videos"
-      "programs"
-      "retro-game-roms"
-      "Templates"
-      "Games/Heroic"
+    directories =
+      [
+        "Music"
+        "Pictures"
+        "Documents"
+        "Projects"
+        "Videos"
+        "programs"
+        "retro-game-roms"
+        "Templates"
+        "Games/Heroic"
 
-      ".rustup"
+        ".config/Proton"
+        ".config/dconf"
+        ".config/mozilla"
+        ".config/sops"
+        ".config/dms"
+        ".config/heroic"
+        ".config/niri"
 
-      ".config/Code" # NOTE: I don't use VSCode anymore and it is not installed but i might need my old data
-      ".config/audacity"
-      ".config/mozilla"
-      ".config/Proton"
-      ".config/dconf"
-      ".config/sops"
-      ".config/libvirt"
-      ".config/slick"
-      ".config/fluxercanary"
-      ".config/deckcraft"
-      ".config/gridcraft"
-      ".config/pdfcraft"
-      ".config/photocraft"
-      ".config/vectorcraft"
-      ".config/wordcraft"
-      ".config/dms"
-      ".config/heroic"
-      ".config/niri"
+        ".local/bin"
 
-      ".local/bin"
+        ".local/state/wireplumber"
+        ".local/state/Heroic"
 
-      ".local/state/wireplumber"
-      ".local/state/Heroic"
+        ".local/share/zoxide"
+        ".local/share/anime-game-launcher"
+        ".local/share/nix"
+        ".local/share/PrismLauncher"
+        ".local/share/keyrings"
+        ".local/share/Steam"
+        ".local/state/dms"
 
-      ".local/share/audacity"
-      ".local/share/zoxide"
-      ".local/share/uv"
-      ".local/share/anime-game-launcher"
-      ".local/share/opentui"
-      ".local/share/zed"
-      ".local/share/jrnl"
-      ".local/share/nix"
-      ".local/share/PrismLauncher"
-      ".local/share/keyrings"
-      ".local/share/Steam"
-      ".local/share/deckcraft"
-      ".local/share/gridcraft"
-      ".local/share/pdfcraft"
-      ".local/share/photocraft"
-      ".local/share/vectorcraft"
-      ".local/share/wordcraft"
-      ".local/state/dms"
-
-      ".freehand"
-
-      ".wakatime"
-      ".ssh"
-    ];
-    files = [
-      ".config/supersonic/config.toml"
-
-      ".rustup/settings.toml"
-
-      ".config/proxmox-backup/fingerprints"
-      ".config/gtk-3.0/bookmarks"
-    ];
+        ".ssh"
+      ]
+      ++ lib.optionals config.nixcfgs.desktop_extras [
+        ".rustup"
+        ".config/Code"
+        ".config/audacity"
+        ".config/libvirt"
+        ".config/slick"
+        ".config/fluxercanary"
+        ".config/deckcraft"
+        ".config/gridcraft"
+        ".config/pdfcraft"
+        ".config/photocraft"
+        ".config/vectorcraft"
+        ".config/wordcraft"
+        ".local/share/audacity"
+        ".local/share/uv"
+        ".local/share/opentui"
+        ".local/share/zed"
+        ".local/share/jrnl"
+        ".local/share/deckcraft"
+        ".local/share/gridcraft"
+        ".local/share/pdfcraft"
+        ".local/share/photocraft"
+        ".local/share/vectorcraft"
+        ".local/share/wordcraft"
+        ".freehand"
+        ".wakatime"
+      ];
+    files =
+      [
+        ".config/gtk-3.0/bookmarks"
+      ]
+      ++ lib.optionals config.nixcfgs.desktop_extras [
+        ".config/supersonic/config.toml"
+        ".rustup/settings.toml"
+        ".config/proxmox-backup/fingerprints"
+      ];
   };
 }

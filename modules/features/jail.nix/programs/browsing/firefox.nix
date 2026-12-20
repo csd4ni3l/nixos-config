@@ -167,31 +167,38 @@
       "3rdparty" = uBlockAdminSettings;
     };
   in {
-    nixcfgs.jail_dirs = [".cache/mozilla" ".config/mozilla" "Documents/firefox"];
+    nixcfgs.jail_dirs = lib.optionals config.nixcfgs.sandbox [".cache/mozilla" ".config/mozilla" "Documents/firefox"];
 
     environment.systemPackages = [
-      (jail.mkSandboxed (pkgs.firefox.override {extraPolicies = policies;}) "firefox"
-        (with jail.combinators; [
-          default
-          network
-          (dbus {
-            own = [
-              "org.mozilla.firefox.*"
-              "org.mpris.MediaPlayer2.firefox"
-              "org.mpris.MediaPlayer2.firefox.*"
-            ];
-            talk = ["org.mozilla.*"];
-          })
-          (rw-bind (noescape "~/.cache/mozilla") (noescape "~/.cache/mozilla"))
-          (rw-bind (noescape "~/.config/mozilla") (noescape "~/.config/mozilla"))
-          (rw-bind (noescape "~/Downloads") (noescape "~/Downloads"))
-          (rw-bind (noescape "~/Documents/firefox") (noescape "~/Documents/firefox"))
-          (
-            if config.nixcfgs.firefox_full_dev_access
-            then (unsafe-add-raw-args "--dev-bind /dev /dev")
-            else fido-token
-          )
-        ]))
+      (
+        let
+          firefox = pkgs.firefox.override {extraPolicies = policies;};
+          permissions = with jail.combinators; [
+            default
+            network
+            (dbus {
+              own = [
+                "org.mozilla.firefox.*"
+                "org.mpris.MediaPlayer2.firefox"
+                "org.mpris.MediaPlayer2.firefox.*"
+              ];
+              talk = ["org.mozilla.*"];
+            })
+            (rw-bind (noescape "~/.cache/mozilla") (noescape "~/.cache/mozilla"))
+            (rw-bind (noescape "~/.config/mozilla") (noescape "~/.config/mozilla"))
+            (rw-bind (noescape "~/Downloads") (noescape "~/Downloads"))
+            (rw-bind (noescape "~/Documents/firefox") (noescape "~/Documents/firefox"))
+            (
+              if config.nixcfgs.firefox_full_dev_access
+              then (unsafe-add-raw-args "--dev-bind /dev /dev")
+              else fido-token
+            )
+          ];
+        in
+          if config.nixcfgs.sandbox
+          then jail.mkSandboxed firefox "firefox" permissions
+          else firefox
+      )
     ];
   };
 }

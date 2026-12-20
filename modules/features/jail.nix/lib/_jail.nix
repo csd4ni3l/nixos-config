@@ -5,7 +5,8 @@
   jailFn = inputs.jail-nix.lib.extend {
     pkgs = pkgs;
     additionalCombinators = c:
-      with c; let
+      with c;
+      let
         # NOTE: parameterized on dbus permissions so default-unsafe-dbus can reuse the rest.
         gui-base-with-dbus = dbusPermissions:
           compose [

@@ -22,6 +22,7 @@
     volumes ? [],
     environment ? [],
     devices ? [],
+    podmanArgs ? [],
     capabilities ? [],
     tmpfs ? [],
     shmSize ? null,
@@ -46,6 +47,7 @@
       ++ map (v: "Volume=${v}") volumes
       ++ map (e: "Environment=${e}") environment
       ++ map (d: "AddDevice=${d}") devices
+      ++ map (a: "PodmanArgs=${a}") podmanArgs
       ++ map (c: "AddCapability=${c}") capabilities
       ++ map (t: "Tmpfs=${t}") tmpfs
       ++ lib.optionals (shmSize != null) ["ShmSize=${shmSize}"]
