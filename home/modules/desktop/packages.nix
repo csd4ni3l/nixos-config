@@ -54,6 +54,7 @@
       playerctl
       bubblewrap
       mission-center
+      baobab
       openssl
     ]
     ++ lib.optionals config.nixcfgs.desktop_extras [
