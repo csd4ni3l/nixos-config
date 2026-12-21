@@ -32,6 +32,8 @@
         "*.iso",
         "*.qcow2",
         "Documents/firefox",
+        ".config/fluxercanary",
+        ".config/heroic/tools",
     ]
 
     def notify(title, body, urgency="normal"):
@@ -111,6 +113,8 @@
                 "--exclude", "*.iso",
                 "--exclude", "*.qcow2",
                 "--exclude", "Documents/firefox",
+                "--exclude", ".config/fluxercanary",
+                "--exclude", ".config/heroic/tools",
                 "--exclude", cfg["keyfile"].replace("/home/${config.nixcfgs.username}/", ""),
                 "--keyfile", cfg["keyfile"],
             ],
@@ -130,6 +134,58 @@
         notify("Proxmox backup failed", str(exc), urgency="critical")
         raise
     PYEOF
+  '';
+
+  sizeScript = pkgs.writeShellScriptBin "backup-size" ''
+    set -euo pipefail
+
+    depth="''${1:-1}"
+    if [[ ! $depth =~ ^[0-9]+$ ]]; then
+      echo "usage: backup-size [depth]" >&2
+      exit 2
+    fi
+
+    src="/persist/home/${config.nixcfgs.username}"
+    home="/home/${config.nixcfgs.username}/"
+    ex=(
+      --exclude=.var/app
+      --exclude=.local/share/Steam
+      --exclude=.local/share/uv
+      --exclude=.local/share/anime-game-launcher
+      --exclude=.local/share/PrismLauncher
+      --exclude=Games/Heroic
+      --exclude=.rustup/toolchains
+      --exclude=.rustup/update-hashes
+      --exclude='*venv*'
+      --exclude='*cache*'
+      --exclude='*Cache*'
+      --exclude='*target*'
+      --exclude='*.iso'
+      --exclude='*.qcow2'
+      --exclude=Documents/firefox
+      --exclude=.config/fluxercanary
+      --exclude=.config/heroic/tools
+    )
+
+    cfg=$(find /run/secrets-rendered /run/secrets "/run/user/$UID" "$HOME/.local/share" \
+      -name backup-config.toml -print -quit 2>/dev/null || true)
+    if [[ -n $cfg ]]; then
+      key=$(sed -n 's/^keyfile *= *"\(.*\)"/\1/p' "$cfg")
+      if [[ -n $key ]]; then
+        ex+=("--exclude=''${key#"$home"}")
+      fi
+    fi
+
+    while IFS= read -r -d "" dir; do
+      ex+=("--exclude=$dir/*")
+    done < <(find "$src" -name .pxarexclude -printf '%h\0' 2>/dev/null)
+
+    total=$(du -sb "''${ex[@]}" "$src" | cut -f1)
+    printf 'Total: %s\n\n' "$(numfmt --to=iec-i --suffix=B --format='%.1f' <<<"$total")"
+    du -ab --block-size=1 -d"$depth" "''${ex[@]}" "$src" 2>/dev/null |
+      awk -v root="$src" -v prefix="$src/" '$1 > 0 && $2 != root { sub("^" prefix, "", $2); print }' |
+      sort -rn | head -15 |
+      numfmt --field=1 --to=iec-i --suffix=B --format='%.1f'
   '';
 in {
   sops.secrets = {
@@ -172,4 +228,6 @@ in {
       WantedBy = ["timers.target"];
     };
   };
+
+  home.packages = [sizeScript];
 }

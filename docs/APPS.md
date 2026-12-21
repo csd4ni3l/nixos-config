@@ -126,4 +126,4 @@ Every VM needs a built in virtio SCSI controller and a built in virtio network c
 
 ## Backups
 
-The laptop runs an hourly proxmox-backup-client timer over the persisted home directory, leaving out caches, Steam, toolchains, images and virtual disks. The servers have nothing like it. See [CONTAINERS.md](CONTAINERS.md).
+The laptop runs an hourly proxmox-backup-client timer over the persisted home directory, leaving out caches, Steam, toolchains, images and virtual disks. Run `backup-size [depth]` to see the total and the largest entries it would include, one level deep by default. The servers have nothing like it. See [CONTAINERS.md](CONTAINERS.md).
