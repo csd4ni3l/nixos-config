@@ -81,7 +81,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "traefik";
       description = "Traefik Reverse Proxy";
-      image = "docker.io/traefik:v3.8.2";
+      image = "docker.io/traefik:v3.8.3";
       network = "gerbil.container";
       after = ["network-online.target" "pangolin.service" "crowdsec.service"];
       exec = "--configFile=/etc/traefik/traefik_config.yml";

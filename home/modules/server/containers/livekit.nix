@@ -31,7 +31,7 @@ in {
   home.file = quadlet.mkQuadletFile {
     name = "livekit";
     description = "LiveKit WebRTC Server";
-    image = "docker.io/livekit/livekit-server:v1.14.0";
+    image = "docker.io/livekit/livekit-server:v1.14.1";
     network = "pangolin.network";
     ports = ["50000-50200:50000-50200/udp"];
     volumes = ["%h/containers/livekit/config/livekit.yaml:/etc/livekit.yaml:ro,Z"];

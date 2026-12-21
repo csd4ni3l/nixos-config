@@ -15,7 +15,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "vikunja";
     description = "Vikunja container";
-    image = "docker.io/vikunja/vikunja:2.8.0";
+    image = "docker.io/vikunja/vikunja:2.9.1";
     userNS = "keep-id:uid=1000,gid=0";
     ports = ["127.0.0.1:61000:3456"];
     environment = [

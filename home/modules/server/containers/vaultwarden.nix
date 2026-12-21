@@ -12,7 +12,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "vaultwarden";
     description = "Vaultwarden";
-    image = "docker.io/vaultwarden/server:1.37.5-alpine";
+    image = "docker.io/vaultwarden/server:1.38.0-alpine";
     volumes = ["%h/containers/vaultwarden:/data:Z"];
     ports = ["127.0.0.1:51001:80"];
     environment = [
