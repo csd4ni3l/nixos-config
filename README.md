@@ -35,17 +35,22 @@ My hardened dendritic NixOS configuration for my laptop, desktop tower & VMs. Ev
   The security part of this configuration is currently incomplete, as NixOS does not currently have stable MAC (Mandatory Access Control) support. Similar sandboxing is being done using jail.nix. Once AppArmor as well as apparmor.d will stabilize on NixOS, it will be implemented for maximum security.
 
 ## Rig
-  - **Desktop:** headless tower with an NVIDIA GPU and a KWin virtual display; greetd autologins to Plasma, no local greeter
+  - **Desktop:** KDE using a KWin virtual display (NVIDIA GPU)
+  - **Theme**: Nord managed through Stylix + zsh-syntax-highlighting + matching Firefox theme extension
+  - **Bootloader:** systemd-boot
+  - **Users**: privileged user for management/Sunshine, unprivileged deploy user for AI services
   - **Services:** ollama and ComfyUI as rootless podman quadlets under `deploy` with NVIDIA CDI. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
   - **Inference API:** authenticated nginx endpoints on TCP 11435 (ollama OpenAI API), 8189 (ComfyUI) and 8191 (`POST /free`), LAN only
   - **Gaming:** Steam, Heroic, Prism, ProtonPlus, AAGL, MangoHud, GameMode and Gamescope, streamed to framework16 with Sunshine and Moonlight
   - **Desktop apps:** Firefox, OBS Studio, mpv, Kate, Dolphin, Konsole, Gwenview, Okular, Ark, KCalc, Proton VPN, Mission Center
   - **Bootloader:** systemd-boot
-  - **File System:** raw ext4, impermanence with `/` tmpfs and `/persist`
-  - **Kernel:** Linux Mainline, NVIDIA modules preloaded at boot, runtime module lock on
-  - **System Hardening:** same kernel, sysctl and module blacklist as framework16, no SUID, run0, DNSCrypt, closed firewall (SSH and Moonlight), no MAC. See [docs/HARDENING.md](docs/HARDENING.md)
-  - **Users:** `user` (uid 1000, wheel, run0, SSH, owns the session and games) and `deploy` (uid 1001, linger, containers, no run0). No `guest`
-  - **CLI/TUI:** same terminal stack and Nord theme as framework16
+  - **File System:** ext4
+  - **Kernel:** Linux Mainline
+  - **No SUID:** no SUID binaries at all, SUIDs replaced by capabilities or removed altogether, run0 instead of sudo, noexec on /boot, nosuid on /, /persist, /boot and /nix
+  - **Impermanence:** Only select directories and files are kept on each reboot, / is a tmpfs, and the system remains clean.
+  - **Kernel Hardening:** SecureBlue module blacklist, SecureBlue kernel flags and some extras, protected kernel image & kernel modules locked at runtime
+  - **System Hardening:** SecureBlue sysctl options and some extras, NTS (Network Time Security), closed firewall (except SSH, Sunshine & inference), disabling unnecessary services, extensive systemctl hardening, DNSCrypt
+  - **CLI/TUI:** Zsh with zsh-syntax-highlighting and theming, yazi, btop, htop, eza, fzf, bat, and common tools 
 
 ## PublicVM, AnotherPublicVM, HomeLabVM & VPS
   - **Containers**: Rootless podman. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
@@ -56,7 +61,7 @@ My hardened dendritic NixOS configuration for my laptop, desktop tower & VMs. Ev
   - **No SUID:** no SUID binaries at all, SUIDs replaced by capabilities or removed altogether, run0 instead of sudo, noexec on /boot, nosuid on /, /persist, /boot and /nix
   - **Impermanence:** Only select directories and files are kept on each reboot, / is a tmpfs, and the system remains clean.
   - **Kernel Hardening:** SecureBlue module blacklist, SecureBlue kernel flags and some extras, protected kernel image & kernel modules locked at runtime
-  - **System Hardening:** SecureBlue sysctl options and some extras, NTS (Network Time Security), closed firewall, disabling unnecessary services, extensive systemctl hardening, DNSCrypt
+  - **System Hardening:** SecureBlue sysctl options and some extras, NTS (Network Time Security), closed firewall (except Pangolin gateway & SSH), disabling unnecessary services, extensive systemctl hardening, DNSCrypt
   - **CLI/TUI:** Zsh with zsh-syntax-highlighting and theming, yazi, btop, htop, eza, fzf, bat, and common tools 
 
 ## Installation
