@@ -1,6 +1,6 @@
 {callPackage, ...}:
 callPackage ./default.nix {
   pname = "photocraft";
-  version = "0.23.1";
-  hash = "sha256-Q4Ou9noHzDcK0lCm7WABUgXT5sRj+vP/Sw9nuBeMz8g=";
+  version = "0.24.6";
+  hash = "sha256-tP4llN8UgaPCQ0js+qsmEehZT3Vzc7cJdfWAJjWieFk=";
 }
