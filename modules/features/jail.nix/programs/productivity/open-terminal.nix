@@ -16,7 +16,7 @@
         # NOTE: no chrome or xfce inside the jail, so the endpoints stay off
         (set-env "OPEN_TERMINAL_ENABLE_BROWSER" "false")
         (set-env "OPEN_TERMINAL_ENABLE_DESKTOP" "false")
-        (set-env "OPEN_TERMINAL_START_DIR" "~/Projects")
+        (set-env "OPEN_TERMINAL_START_DIR" "Projects")
 
         # app state
         (rw-bind (noescape "~/.config/open-terminal") (noescape "~/.config/open-terminal"))
