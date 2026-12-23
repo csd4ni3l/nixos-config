@@ -82,10 +82,11 @@ jobs:
             bump proton-drive-cli --version "${proton_latest}"
           fi
 
+          # NOTE: the Packages feed lists versions oldest first, so take the newest.
           ladybird_latest=$(curl -fsS https://apt.ladybird.org/dists/noble/main/binary-amd64/Packages 2>/dev/null \
-            | grep '^Version:' \
-            | head -n 1 \
-            | sed -E 's/^Version: ([0-9.]+)-.*/\1/')
+            | sed -n 's/^Version: \([0-9.]*\)-.*/\1/p' \
+            | sort -V \
+            | tail -n 1)
           if [[ -z "${ladybird_latest}" ]]; then
             echo "FAILED to read ladybird version feed"
             failed+=("ladybird(feed)")
@@ -94,14 +95,14 @@ jobs:
           fi
 
           # artcraft
-          # NOTE: nightlies are prereleases whose tarball names differ from the
-          # stable assets these expressions fetch; track the stable channel.
-          bump craft-wordcraft --version=stable
-          bump craft-deckcraft --version=stable
-          bump craft-gridcraft --version=stable
-          bump craft-pdfcraft --version=stable
-          bump craft-vectorcraft --version=stable
-          bump craft-photocraft --version=stable
+          # NOTE: nightlies flood the atom feed and hide stable releases; read
+          # GitHub release metadata to filter prereleases reliably.
+          bump craft-wordcraft --version=stable --use-github-releases --override-filename pkgs/craft/wordcraft.nix
+          bump craft-deckcraft --version=stable --use-github-releases --override-filename pkgs/craft/deckcraft.nix
+          bump craft-gridcraft --version=stable --use-github-releases --override-filename pkgs/craft/gridcraft.nix
+          bump craft-pdfcraft --version=stable --use-github-releases --override-filename pkgs/craft/pdfcraft.nix
+          bump craft-vectorcraft --version=stable --use-github-releases --override-filename pkgs/craft/vectorcraft.nix
+          bump craft-photocraft --version=stable --use-github-releases --override-filename pkgs/craft/photocraft.nix
 
           latest=$(curl -fsSL https://pkgs.fluxer.com/desktop/canary/linux/x64/version.json \
             | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
