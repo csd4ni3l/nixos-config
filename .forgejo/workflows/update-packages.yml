@@ -95,14 +95,20 @@ jobs:
           fi
 
           # artcraft
-          # NOTE: nightlies flood the atom feed and hide stable releases; read
-          # GitHub release metadata to filter prereleases reliably.
-          bump craft-wordcraft --version=stable --use-github-releases --override-filename pkgs/craft/wordcraft.nix
-          bump craft-deckcraft --version=stable --use-github-releases --override-filename pkgs/craft/deckcraft.nix
-          bump craft-gridcraft --version=stable --use-github-releases --override-filename pkgs/craft/gridcraft.nix
-          bump craft-pdfcraft --version=stable --use-github-releases --override-filename pkgs/craft/pdfcraft.nix
-          bump craft-vectorcraft --version=stable --use-github-releases --override-filename pkgs/craft/vectorcraft.nix
-          bump craft-photocraft --version=stable --use-github-releases --override-filename pkgs/craft/photocraft.nix
+          # NOTE: nightlies flood the atom feed and the GitHub API needs a token;
+          # resolve the latest stable release from the web redirect instead.
+          for craft in wordcraft deckcraft gridcraft pdfcraft vectorcraft photocraft; do
+            craft_latest=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+              "https://github.com/storytold/${craft}/releases/latest" \
+              | sed -n 's#.*/releases/tag/v##p' || true)
+            if [[ -z "${craft_latest}" ]]; then
+              echo "FAILED to read ${craft} version feed"
+              failed+=("craft-${craft}(feed)")
+            else
+              bump "craft-${craft}" --version "${craft_latest}" \
+                --override-filename "pkgs/craft/${craft}.nix"
+            fi
+          done
 
           latest=$(curl -fsSL https://pkgs.fluxer.com/desktop/canary/linux/x64/version.json \
             | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
