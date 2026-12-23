@@ -2,5 +2,5 @@
 callPackage ./default.nix {
   pname = "wordcraft";
   version = "0.20.1";
-  hash = "sha256:NG7zlE8jh4Ovuv9etPSM2hoBokKVBbO0EEpbQO64z7I=";
+  hash = "sha256-NG7zlE8jh4Ovuv9etPSM2hoBokKVBbO0EEpbQO64z7I=";
 }

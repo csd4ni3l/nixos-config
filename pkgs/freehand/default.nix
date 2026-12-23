@@ -1,7 +1,6 @@
 {
   lib,
   python3Packages,
-  fetchurl,
 }: let
   version = "0.1.5";
 in
@@ -11,8 +10,9 @@ in
     pyproject = true;
 
     # NOTE: on PyPI as freehand-ai, since the freehand name is taken there.
-    src = fetchurl {
-      url = "https://files.pythonhosted.org/packages/46/33/df806b3fa451ff6a11c9ee0096184d8667c4908a522642c960c1b9127842/freehand_ai-${version}.tar.gz";
+    src = python3Packages.fetchPypi {
+      pname = "freehand_ai";
+      inherit version;
       hash = "sha256-9WF6mzpYEI8ZFKGKYbIoFOuwxP83rvl1MxVtgepogDc=";
     };
 
