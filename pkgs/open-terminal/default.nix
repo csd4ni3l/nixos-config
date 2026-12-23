@@ -15,6 +15,10 @@ python3Packages.buildPythonApplication (finalAttrs: {
 
   nativeBuildInputs = [python3Packages.hatchling];
 
+  # NOTE: upstream pins conservative minimums, disable to fix build issues (e.g. pyautogui>=0.9.54)
+  pythonRuntimeDepsCheck = false;
+  dontCheckRuntimeDeps = true;
+
   # NOTE: uvicorn[standard] also wants uvloop and httptools; skipped, they are
   # performance extras only.
   dependencies = with python3Packages; [
