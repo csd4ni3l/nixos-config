@@ -53,6 +53,7 @@
       self.nixosModules.Audacity
       self.nixosModules.Mpv
       self.nixosModules.FreeHand
+      self.nixosModules.OpenTerminal
       self.nixosModules.Firefox
       self.nixosModules.Ladybird
       self.nixosModules.AaglGtk
