@@ -133,7 +133,7 @@ NTS does a certificate exchange over the network, so a machine with no connectiv
 
 `/` is a tmpfs. Only `/persist` survives, and the Nix store lives inside it.
 
-What persists is short and deliberate. System wide that's NetworkManager connections, the Nix store, Secure Boot keys, Tailscale, and on the VMs the SSH host keys. In your home it's the big directories like `Documents`, `Projects`, `Music` and `.ssh`, plus whatever app state needs keeping. Everything else resets on reboot, including `Downloads` and most of `~/.config`. New software needs its state directory added.
+What persists is short and deliberate. System wide that's NetworkManager connections, the Nix store, Secure Boot keys, Tailscale, framework-control settings, and on the VMs the SSH host keys. In your home it's the big directories like `Documents`, `Projects`, `Music` and `.ssh`, plus whatever app state needs keeping. Everything else resets on reboot, including `Downloads` and most of `~/.config`. New software needs its state directory added.
 
 The persistence mounts are hidden slave mounts, so a container or jail only sees them if it explicitly asks. That isn't hiding data, a jail that binds a persistence path still gets the contents.
 

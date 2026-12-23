@@ -41,6 +41,12 @@
         ];
       })
 
+      (lib.mkIf config.nixcfgs.impermanence.framework_control {
+        directories = [
+          "/etc/framework-control"
+        ];
+      })
+
       (lib.mkIf config.nixcfgs.impermanence.ssh {
         files = [
           "/etc/ssh/ssh_host_ed25519_key"

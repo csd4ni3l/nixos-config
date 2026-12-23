@@ -1,5 +1,11 @@
 {...}: {
-  flake.nixosModules.FrameworkControl = {pkgs, ...}: {
+  flake.nixosModules.FrameworkControl = {
+    pkgs,
+    lib,
+    ...
+  }: {
+    nixcfgs.impermanence.framework_control = lib.mkDefault true;
+
     environment.systemPackages = with pkgs; [
       framework-control
       framework-tool
