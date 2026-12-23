@@ -66,6 +66,11 @@
         ".local/share/wordcraft"
         ".freehand"
         ".wakatime"
+        ".cargo"
+        ".config/open-terminal"
+        ".local/share/open-terminal"
+        ".local/state/open-terminal"
+        ".open-terminal"
       ];
     files =
       [
