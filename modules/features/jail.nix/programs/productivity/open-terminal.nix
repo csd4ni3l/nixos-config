@@ -17,6 +17,9 @@
         (set-env "OPEN_TERMINAL_ENABLE_BROWSER" "false")
         (set-env "OPEN_TERMINAL_ENABLE_DESKTOP" "false")
         (set-env "OPEN_TERMINAL_START_DIR" "Projects")
+        # NOTE: as a systemd user unit it gets the default systemd PATH, not the session
+        # PATH, so the profiles common-access binds are unreachable without this
+        (set-env "PATH" "/etc/profiles/per-user/${config.nixcfgs.username}/bin:/run/current-system/sw/bin")
 
         # app state
         (rw-bind (noescape "~/.config/open-terminal") (noescape "~/.config/open-terminal"))
