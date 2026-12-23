@@ -56,6 +56,7 @@
     targets = {
       dank-material-shell.enable = false;
       firefox.enable = false;
+      gnome.enable = false;
       mangohud.enable = false;
       zed.enable = false;
       qt.enable = false;
