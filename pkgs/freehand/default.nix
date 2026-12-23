@@ -20,6 +20,7 @@ in
 
     propagatedBuildInputs = with python3Packages; [
       anthropic
+      pillow
       prompt-toolkit
       rich
     ];
