@@ -12,7 +12,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "ntfy";
     description = "ntfy";
-    image = "docker.io/binwiederhier/ntfy:v2.38.4";
+    image = "docker.io/binwiederhier/ntfy:v2.39.0";
     exec = "serve";
     ports = ["127.0.0.1:53001:80"];
     volumes = ["%h/containers/ntfy/data:/var/lib/ntfy:Z"];

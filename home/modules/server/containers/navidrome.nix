@@ -144,7 +144,7 @@ in {
   home.file = quadlet.mkQuadletFile {
     name = "navidrome";
     description = "Navidrome Container";
-    image = "docker.io/deluan/navidrome:0.65.0";
+    image = "docker.io/deluan/navidrome:0.66.0";
     userNS = "keep-id";
     volumes = [
       "%h/containers/navidrome/data:/data:Z"

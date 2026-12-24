@@ -59,7 +59,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "karakeep-chrome";
       description = "Karakeep Chrome";
-      image = "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2";
+      image = "ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r1";
       network = "karakeep.network";
       exec = "--disable-gpu --disable-dev-shm-usage --hide-scrollbars --disable-blink-features=AutomationControlled --window-size=1440,900";
     };

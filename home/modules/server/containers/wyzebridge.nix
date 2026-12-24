@@ -20,7 +20,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "wyzebridge";
     description = "WyzeBridge";
-    image = "docker.io/idisposablegithub365/wyze-bridge:5.4.0";
+    image = "docker.io/idisposablegithub365/wyze-bridge:5.8.0";
     volumes = [
       "%h/containers/wyzebridge/config:/config:Z"
       "%h/containers/wyzebridge/media:/media:Z"

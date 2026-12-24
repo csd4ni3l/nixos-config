@@ -18,7 +18,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "comfyui";
     description = "ComfyUI image generation";
-    image = "docker.io/yanwk/comfyui-boot:cu126-slim-20261215";
+    image = "docker.io/yanwk/comfyui-boot:cu126-slim-20261222";
     ports = ["127.0.0.1:8188:8188"];
     volumes = [
       "%h/containers/comfyui/models:/root/ComfyUI/models:Z"
