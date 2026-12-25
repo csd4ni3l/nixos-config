@@ -31,6 +31,7 @@
         (rw-bind (noescape "~/Games") (noescape "~/Games"))
         (rw-bind (noescape "~/Music") (noescape "~/Music"))
         (rw-bind (noescape "~/Projects") (noescape "~/Projects"))
+        (try-rw-bind (noescape "/run/media") (noescape "/run/media"))
 
         # git identity and shell behaviour, read only
         (try-ro-bind (noescape "~/.gitconfig") (noescape "~/.gitconfig"))

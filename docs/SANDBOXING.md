@@ -92,7 +92,7 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | OBS | no | `~/Videos/OBS`, `~/.config/obs-studio` | local only, no streaming |
 | Obsidian | no | `~/Documents/ObsidianVault` | `try-rw-bind`, missing vault isn't an error |
 | freehand | yes | `~/.freehand`, plus `$PWD` | `mount-cwd` combinator |
-| open-terminal | yes | `~/Music`, `~/Projects`, `~/Games`, own config/state dirs, cargo/rustup/uv/ccache caches | runs as a user service, not a launched app; port 8010 admitted only through tailscale0 |
+| open-terminal | yes | `~/Music`, `~/Projects`, `~/Games`, `/run/media`, own config/state dirs, cargo/rustup/uv/ccache caches | runs as a user service, not a launched app; port 8010 admitted only through tailscale0 |
 | Fedora Media Writer | no | nothing writable, reads `~/Downloads` | full `/dev`, writes images to drives |
 | GNOME Calculator | no | nothing | settings live in dconf |
 | Monero GUI | yes | `~/.bitmonero`, `~/.p2pool`, `~/Documents/Monero` | |
