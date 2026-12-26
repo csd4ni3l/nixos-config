@@ -15,7 +15,7 @@ Completion comes from the Home Manager zsh module. `zsh-autosuggestions` shows o
 
 `Ctrl+Right` and `Ctrl+Left` move by word. The prompt is oh-my-posh on `nordtron`.
 
-History holds 200 entries and is shared across sessions you have open at once. Duplicates get dropped, as do commands starting with a space. The zoxide database persists; the history file doesn't, so history dies on reboot.
+History holds 1000 entries and is shared across sessions you have open at once. Duplicates get dropped, as do commands starting with a space. The zoxide database and history file persist, so history survives reboots.
 
 `~/.bashrc`, `~/.profile`, `~/.bash_profile`, `~/.bash_login`, `~/.bash_logout` and the zsh login and logout files all get created empty. Land in bash or sh for any reason and you start with nothing rather than inheriting somebody else's config.
 

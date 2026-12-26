@@ -9,5 +9,8 @@
       ".ssh"
       ".config/sops"
     ];
+    files = [
+      ".config/zsh/.zsh_history"
+    ];
   };
 }

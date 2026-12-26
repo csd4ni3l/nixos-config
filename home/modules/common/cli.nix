@@ -19,8 +19,8 @@
       syntaxHighlighting.enable = true;
 
       history = {
-        size = 200;
-        save = 200;
+        size = 1000;
+        save = 1000;
         ignoreDups = true;
         ignoreAllDups = true;
         ignoreSpace = true;

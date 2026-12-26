@@ -108,7 +108,7 @@
         Cache = true;
         Cookies = true;
         FormData = true;
-        History = true;
+        History = false;
         Sessions = true;
         SiteSettings = false;
         Exceptions = config.nixcfgs.firefox_cookie_allowlist;

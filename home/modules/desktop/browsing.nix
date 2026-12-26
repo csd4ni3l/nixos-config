@@ -75,7 +75,7 @@
           user_pref("network.IDN_show_punycode", true);
           user_pref("network.dns.echconfig.enabled", true);
 
-          // history on, purged at shutdown by enterprise policy
+          // history on and kept across restarts
           user_pref("places.history.enabled", true);
 
           // Anti-fingerprinting

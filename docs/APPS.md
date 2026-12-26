@@ -92,12 +92,12 @@ The policies are locked, so Firefox can't override them:
 - AI features are off and locked, including the chatbot, link previews, PDF alt text, tab groups and the sidebar. Translations stay available.
 - Firefox's password manager is off since Bitwarden handles it, and so is autofill.
 - Tracking protection is strict, HTTPS-only is forced, and the URL shortener allow list goes to uBlock Origin.
-- On shutdown the cache, cookies, form data, history and sessions are wiped, except for origins on the cookie allowlist. That's where staying logged in matters: Slack, Proton, Discord, this domain.
+- On shutdown the cache, cookies, form data and sessions are wiped, except cookies for origins on the cookie allowlist. That's where staying logged in matters: Slack, Proton, Discord, this domain.
 - uBlock Origin, Bitwarden and the Nord theme are force-installed and update from AMO. Everything else is blocked.
 - DNS over HTTPS is off and locked, since the VPN handles resolution.
 - Downloads go to `~/Downloads`, one of four paths Firefox can write to.
 
-The user.js is the full arkenfox set, with fingerprint resistance, letterboxing and English spoofing on, plus no URL bar suggestions, prefetching, DRM or machine learning. History stays on since the policy wipes it anyway.
+The user.js is the full arkenfox set, with fingerprint resistance, letterboxing and English spoofing on, plus no URL bar suggestions, prefetching, DRM or machine learning. History stays on and is kept across restarts.
 
 Default search engine is `degoog`, self-hosted on homelabvm, aliased `@dg`. Normal and private windows both use it.
 
