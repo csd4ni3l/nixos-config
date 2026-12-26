@@ -19,6 +19,7 @@ From the jail.nix base plus the shared `common-access` and `gui-base` combinator
 | `/run/current-system/sw` | read only, the whole system profile |
 | `/etc` | `os-release`, `profiles`, `static/profiles`, plus fake `passwd` and `group` |
 | `/lib64` | read only, so nix-ld can start foreign binaries |
+| `~/.local/share/nix` | read only, Nix user settings |
 | `PATH` | forwarded as is |
 | Locale | `LANG` and `LOCALE_ARCHIVE` |
 | User info | `SHELL`, `USER`, `LOGNAME` when set |

@@ -55,6 +55,7 @@
           (ro-bind "/etc/os-release" "/etc/os-release")
           (ro-bind "/etc/profiles" "/etc/profiles")
           (ro-bind "/etc/static/profiles" "/etc/static/profiles")
+          (try-ro-bind (noescape "~/.local/share/nix") (noescape "~/.local/share/nix"))
           (ro-bind "/lib64" "/lib64")
           (fwd-env "PATH")
           (try-fwd-env "SHELL")
