@@ -97,7 +97,7 @@ The policies are locked, so Firefox can't override them:
 - DNS over HTTPS is off and locked, since the VPN handles resolution.
 - Downloads go to `~/Downloads`, one of four paths Firefox can write to.
 
-The user.js is the full arkenfox set, with fingerprint resistance, letterboxing and English spoofing on, plus no URL bar suggestions, prefetching, DRM or machine learning. History stays on and is kept across restarts.
+The user.js is the full arkenfox set, with fingerprint resistance and English spoofing on, plus no URL bar suggestions, prefetching, DRM or machine learning. History stays on and is kept across restarts.
 
 Default search engine is `degoog`, self-hosted on homelabvm, aliased `@dg`. Normal and private windows both use it.
 

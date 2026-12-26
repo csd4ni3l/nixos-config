@@ -81,7 +81,7 @@
           // Anti-fingerprinting
           user_pref("privacy.resistFingerprinting", true);
           user_pref("privacy.resistFingerprinting.pbmode", true);
-          user_pref("privacy.resistFingerprinting.letterboxing", true);
+          user_pref("privacy.resistFingerprinting.letterboxing", false);
           user_pref("privacy.resistFingerprinting.skipEarlyBlankFirstPaint", true);
           user_pref("privacy.spoof_english", 2);
           user_pref("intl.accept_languages", "en-US, en");
