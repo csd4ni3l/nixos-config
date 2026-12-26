@@ -13,6 +13,8 @@
       useGlobalPkgs = true;
       useUserPackages = true;
       backupFileExtension = "backup";
+      # NOTE: apps like slick leave their own .backup files behind; overwrite stale backups instead of failing activation.
+      overwriteBackup = true;
       extraSpecialArgs = {
         inherit inputs self;
         nixcfgs = config.nixcfgs;
