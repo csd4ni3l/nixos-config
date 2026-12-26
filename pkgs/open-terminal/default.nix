@@ -1,6 +1,6 @@
 {
+  fetchPypi,
   lib,
-  fetchurl,
   python3Packages,
 }:
 python3Packages.buildPythonApplication (finalAttrs: {
@@ -8,8 +8,9 @@ python3Packages.buildPythonApplication (finalAttrs: {
   version = "0.19.4";
   pyproject = true;
 
-  src = fetchurl {
-    url = "https://files.pythonhosted.org/packages/c4/93/e41f77c96d80f75aa1571209445594aa19605b7cd28b0582db0cd1ad800b/open_terminal-0.19.4.tar.gz";
+  src = fetchPypi {
+    pname = "open_terminal";
+    inherit (finalAttrs) version;
     hash = "sha256-GHiHYLp6mq4pD0LKrN7ZUorLY8f8IHCNhvGJbTtSjUQ=";
   };
 
