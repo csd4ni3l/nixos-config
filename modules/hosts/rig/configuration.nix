@@ -197,6 +197,10 @@
           ];
         }
         {
+          name = "Heroic Games Launcher";
+          cmd = "${pkgs.heroic}/bin/heroic --console";
+        }
+        {
           name = "PrismLauncher";
           cmd = "${pkgs.prismlauncher}/bin/prismlauncher";
         }
