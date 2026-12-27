@@ -37,7 +37,7 @@ in {
   sops.templates = quadlet.mkQuadlet {
     name = "pelican-panel";
     description = "Pelican panel";
-    image = "ghcr.io/pelican/panel:v1.0.0";
+    image = "ghcr.io/pelican/panel:v1.0.1";
     userNS = "keep-id:uid=82,gid=82";
     after = [];
     environment = [

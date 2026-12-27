@@ -10,7 +10,7 @@ in {
   home.file = quadlet.mkQuadletFile {
     name = "ollama";
     description = "Ollama LLM server";
-    image = "docker.io/ollama/ollama:0.40.25";
+    image = "docker.io/ollama/ollama:0.40.26";
     ports = ["127.0.0.1:11434:11434"];
     volumes = ["%h/containers/ollama:/root/.ollama:Z"];
     podmanArgs = ["--device nvidia.com/gpu=all"];

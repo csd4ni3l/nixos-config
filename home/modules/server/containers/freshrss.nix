@@ -34,7 +34,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "freshrss";
       description = "FreshRSS container";
-      image = "lscr.io/linuxserver/freshrss:1.31.0";
+      image = "lscr.io/linuxserver/freshrss:1.31.1";
       userNS = "keep-id:uid=1001,gid=100";
       user = "0:0";
       network = "freshrss.network";
