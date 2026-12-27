@@ -40,6 +40,8 @@
               "org.gtk.vfs.*"
               "ca.desrt.dconf"
               "org.freedesktop.portal.*"
+              "org.gnome.Nautilus"
+              "org.freedesktop.FileManager1"
               "org.a11y.Bus"
               "org.kde.StatusNotifierWatcher"
               "org.freedesktop.StatusNotifierWatcher"

@@ -42,7 +42,7 @@ The `/etc/passwd` in a jail is generated. Two lines, `root` and your own user, s
 
 Traffic goes through `xdg-dbus-proxy`, which the wrapper starts on the host before mounting its socket into the jail. Names are filtered, and only these pass:
 
-- talk to `org.freedesktop.DBus`, `org.gtk.vfs`, `org.gtk.vfs.*`, `ca.desrt.dconf`, `org.freedesktop.portal.*`, `org.a11y.Bus`, `org.kde.StatusNotifierWatcher`, `org.freedesktop.StatusNotifierWatcher`
+- talk to `org.freedesktop.DBus`, `org.gtk.vfs`, `org.gtk.vfs.*`, `ca.desrt.dconf`, `org.freedesktop.portal.*`, `org.gnome.Nautilus`, `org.freedesktop.FileManager1`, `org.a11y.Bus`, `org.kde.StatusNotifierWatcher`, `org.freedesktop.StatusNotifierWatcher`
 - talk to `org.freedesktop.Notifications`
 - own its own name
 
