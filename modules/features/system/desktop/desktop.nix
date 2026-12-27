@@ -25,6 +25,9 @@
       enable = config.nixcfgs.dms_greeter;
       compositor.name = "niri";
       compositor.customConfig = ''
+        hotkey-overlay {
+          skip-at-startup
+        }
         input {
           keyboard {
             xkb {
