@@ -61,8 +61,12 @@
             "org.freedesktop.ScreenSaver"
             "org.freedesktop.PowerManagement"
             "org.gnome.SessionManager"
+            "com.feralinteractive.GameMode"
           ];
         })
+
+        # NOTE: pressure-vessel needs host store paths for locales, MangoHud and GameMode.
+        (set-env "PRESSURE_VESSEL_FILESYSTEMS_RO" "/nix/store")
       ]))
     ];
   };
