@@ -20,6 +20,8 @@
           modesetting.enable = true;
           nvidiaSettings = false;
           nvidiaPersistenced = true;
+
+          moduleParams.nvidia.NVreg_UsePageAttributeTable = 1;
         };
 
         nvidia-container-toolkit.enable = true;
