@@ -17,9 +17,41 @@
     steamBigPictureClose = pkgs.writeShellScriptBin "sunshine-steam-big-picture-close" ''
       exec ${pkgs.util-linux}/bin/setsid ${config.programs.steam.package}/bin/steam steam://close/bigpicture
     '';
-    genshinImpact = pkgs.writeShellScriptBin "sunshine-genshin-impact" ''
-      exec ${pkgs.anime-game-launcher}/bin/anime-game-launcher --just-run-game
-    '';
+    # NOTE: Sunshine runs cmd in its own process group, so record its pid and signal the group on cleanup.
+    sunshineApp = name: command:
+      pkgs.writeShellScriptBin "sunshine-${name}" ''
+        set -eu
+        runtime="''${XDG_RUNTIME_DIR:-/tmp}"
+        printf '%s\n' "$$" > "$runtime/sunshine-${name}.pid"
+        exec ${command}
+      '';
+    sunshineAppClose = name:
+      pkgs.writeShellScriptBin "sunshine-${name}-close" ''
+        set -eu
+        runtime="''${XDG_RUNTIME_DIR:-/tmp}"
+        pidfile="$runtime/sunshine-${name}.pid"
+        if [ ! -r "$pidfile" ]; then
+          exit 0
+        fi
+        pgid=$(${pkgs.coreutils}/bin/cat "$pidfile")
+        ${pkgs.coreutils}/bin/rm -f "$pidfile"
+        case "$pgid" in
+          ""|*[!0-9]*) exit 0 ;;
+        esac
+        kill -TERM -- "-$pgid" 2>/dev/null || true
+        i=0
+        while kill -0 -- "-$pgid" 2>/dev/null && [ "$i" -lt 50 ]; do
+          ${pkgs.coreutils}/bin/sleep 0.1
+          i=$((i + 1))
+        done
+        kill -KILL -- "-$pgid" 2>/dev/null || true
+      '';
+    heroic = sunshineApp "heroic" "${pkgs.heroic}/bin/heroic --console";
+    heroicClose = sunshineAppClose "heroic";
+    prism = sunshineApp "prism" "${pkgs.prismlauncher}/bin/prismlauncher";
+    prismClose = sunshineAppClose "prism";
+    genshin = sunshineApp "genshin" "${pkgs.anime-game-launcher}/bin/anime-game-launcher --just-run-game";
+    genshinClose = sunshineAppClose "genshin";
     virtualDisplayMode = pkgs.writeShellScript "rig-virtual-display-mode" ''
       set -eu
       kscreenctl=${pkgs.kdePackages.kscreen}/bin/kscreenctl
@@ -198,15 +230,30 @@
         }
         {
           name = "Heroic Games Launcher";
-          cmd = "${pkgs.heroic}/bin/heroic --console";
+          cmd = "${heroic}/bin/sunshine-heroic";
+          prep-cmd = [
+            {
+              undo = "${heroicClose}/bin/sunshine-heroic-close";
+            }
+          ];
         }
         {
           name = "PrismLauncher";
-          cmd = "${pkgs.prismlauncher}/bin/prismlauncher";
+          cmd = "${prism}/bin/sunshine-prism";
+          prep-cmd = [
+            {
+              undo = "${prismClose}/bin/sunshine-prism-close";
+            }
+          ];
         }
         {
           name = "Genshin Impact";
-          cmd = "${genshinImpact}/bin/sunshine-genshin-impact";
+          cmd = "${genshin}/bin/sunshine-genshin";
+          prep-cmd = [
+            {
+              undo = "${genshinClose}/bin/sunshine-genshin-close";
+            }
+          ];
         }
       ];
     };
