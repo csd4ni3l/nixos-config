@@ -1,5 +1,56 @@
 {self, ...}: {
-  flake.nixosModules.RigInference = {config, ...}: {
+  flake.nixosModules.RigInference = {config, ...}: let
+    proxyExtra = ''
+      if ($inference_auth_ok = 0) {
+        return 401;
+      }
+      proxy_set_header Authorization "";
+      proxy_buffering off;
+      proxy_request_buffering off;
+      proxy_read_timeout 3600s;
+      proxy_send_timeout 3600s;
+      client_max_body_size 0;
+    '';
+
+    acquireLocation = target: {
+      extraConfig = ''
+        internal;
+        proxy_pass http://127.0.0.1:8190/acquire/${target};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Original-URI $request_uri;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 70s;
+        proxy_send_timeout 70s;
+      '';
+    };
+
+    busyLocation = {
+      extraConfig = ''
+        default_type application/json;
+        return 503 '{"error":"inference backend busy"}';
+      '';
+    };
+
+    llamaInferenceLocation = {
+      proxyPass = "http://127.0.0.1:11434";
+      extraConfig = ''
+        ${proxyExtra}
+        auth_request /_acquire_llama;
+        error_page 500 504 =503 @swap_busy;
+      '';
+    };
+
+    comfyPromptLocation = {
+      proxyPass = "http://127.0.0.1:8188";
+      proxyWebsockets = true;
+      extraConfig = ''
+        ${proxyExtra}
+        auth_request /_acquire_comfyui;
+        error_page 500 504 =503 @swap_busy;
+      '';
+    };
+  in {
     sops.secrets."inference-token" = {
       owner = "root";
       group = "root";
@@ -28,19 +79,14 @@
               port = 11435;
             }
           ];
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:11434";
-            extraConfig = ''
-              if ($inference_auth_ok = 0) {
-                return 401;
-              }
-              proxy_set_header Authorization "";
-              proxy_buffering off;
-              proxy_request_buffering off;
-              proxy_read_timeout 3600s;
-              proxy_send_timeout 3600s;
-              client_max_body_size 0;
-            '';
+          locations = {
+            "~ ^/(v1/(chat/completions|completions|embeddings|responses)|completion|embedding|infill)$" = llamaInferenceLocation;
+            "= /_acquire_llama" = acquireLocation "llama";
+            "@swap_busy" = busyLocation;
+            "/" = {
+              proxyPass = "http://127.0.0.1:11434";
+              extraConfig = proxyExtra;
+            };
           };
         };
         rig-comfyui = {
@@ -50,20 +96,16 @@
               port = 8189;
             }
           ];
-          locations."/" = {
-            proxyPass = "http://127.0.0.1:8188";
-            proxyWebsockets = true;
-            extraConfig = ''
-              if ($inference_auth_ok = 0) {
-                return 401;
-              }
-              proxy_set_header Authorization "";
-              proxy_buffering off;
-              proxy_request_buffering off;
-              proxy_read_timeout 3600s;
-              proxy_send_timeout 3600s;
-              client_max_body_size 0;
-            '';
+          locations = {
+            "= /prompt" = comfyPromptLocation;
+            "= /api/prompt" = comfyPromptLocation;
+            "= /_acquire_comfyui" = acquireLocation "comfyui";
+            "@swap_busy" = busyLocation;
+            "/" = {
+              proxyPass = "http://127.0.0.1:8188";
+              proxyWebsockets = true;
+              extraConfig = proxyExtra;
+            };
           };
         };
         rig-ai = {

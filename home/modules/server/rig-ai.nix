@@ -13,6 +13,7 @@
     LLAMA = os.environ.get("RIG_LLAMA_URL", "http://127.0.0.1:11434")
     COMFYUI = os.environ.get("RIG_COMFYUI_URL", "http://127.0.0.1:8188")
     ACTIVE_STATES = {"loaded", "loading", "sleeping"}
+    SWITCH_TIMEOUT = float(os.environ.get("RIG_AI_SWITCH_TIMEOUT", "60"))
     LOCK = threading.Lock()
 
 
@@ -48,24 +49,29 @@
 
 
     def free_llama(timeout=60):
+        deadline = time.time() + timeout
         names = llama_ps()
         for name in names:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                break
             try:
                 call(
                     "POST",
                     LLAMA + "/models/unload?wait=1",
                     {"model": name},
-                    timeout=60,
+                    timeout=remaining,
                 )
             except Exception:
                 pass
-        deadline = time.time() + timeout
         while time.time() < deadline:
-            remaining = llama_ps()
-            if not remaining:
+            if not llama_ps():
                 return {"ok": True, "unloaded": names}
             time.sleep(0.5)
-        return {"ok": False, "unloaded": names, "remaining": llama_ps()}
+        remaining = llama_ps()
+        if not remaining:
+            return {"ok": True, "unloaded": names}
+        return {"ok": False, "unloaded": names, "remaining": remaining}
 
 
     def free_comfyui():
@@ -93,6 +99,58 @@
             return {"llama": free_llama(), "comfyui": free_comfyui()}
 
 
+    def comfyui_busy():
+        try:
+            data = call("GET", COMFYUI + "/queue", timeout=5)
+        except Exception:
+            return False
+        if not isinstance(data, dict):
+            return False
+        return bool(data.get("queue_running") or data.get("queue_pending"))
+
+
+    def wait_comfyui_idle(timeout):
+        deadline = time.time() + timeout
+        while comfyui_busy():
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                return False
+            time.sleep(min(0.5, remaining))
+        return True
+
+
+    def acquire_llama():
+        deadline = time.time() + SWITCH_TIMEOUT
+        if not LOCK.acquire(timeout=SWITCH_TIMEOUT):
+            return 503, {"ok": False, "error": "busy"}
+        try:
+            remaining = deadline - time.time()
+            if remaining <= 0 or not wait_comfyui_idle(remaining):
+                return 503, {"ok": False, "error": "comfyui busy"}
+            result = free_comfyui()
+            if not result.get("ok", False):
+                return 503, {"ok": False, "comfyui": result}
+            return 204, None
+        finally:
+            LOCK.release()
+
+
+    def acquire_comfyui():
+        deadline = time.time() + SWITCH_TIMEOUT
+        if not LOCK.acquire(timeout=SWITCH_TIMEOUT):
+            return 503, {"ok": False, "error": "busy"}
+        try:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                return 503, {"ok": False, "error": "busy"}
+            result = free_llama(timeout=remaining)
+            if not result.get("ok", False):
+                return 503, {"ok": False, "llama": result}
+            return 204, None
+        finally:
+            LOCK.release()
+
+
     class Handler(BaseHTTPRequestHandler):
         def send_json(self, code, payload):
             raw = json.dumps(payload).encode()
@@ -102,14 +160,41 @@
             self.end_headers()
             self.wfile.write(raw)
 
+        def send_empty(self, code):
+            self.send_response(code)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def handle_acquire(self, target):
+            if target == "llama":
+                code, payload = acquire_llama()
+            elif target == "comfyui":
+                code, payload = acquire_comfyui()
+            else:
+                self.send_json(404, {"error": "not found"})
+                return
+            if payload is None:
+                self.send_empty(code)
+            else:
+                self.send_json(code, payload)
+
         def do_GET(self):
-            self.send_json(404, {"error": "not found"})
+            if self.path == "/acquire/llama":
+                self.handle_acquire("llama")
+            elif self.path == "/acquire/comfyui":
+                self.handle_acquire("comfyui")
+            else:
+                self.send_json(404, {"error": "not found"})
 
         def do_POST(self):
             if self.path == "/free":
                 result = free_all()
                 status = 200 if all(result[name].get("ok", False) for name in ("llama", "comfyui")) else 503
                 self.send_json(status, result)
+            elif self.path == "/acquire/llama":
+                self.handle_acquire("llama")
+            elif self.path == "/acquire/comfyui":
+                self.handle_acquire("comfyui")
             else:
                 self.send_json(404, {"error": "not found"})
 

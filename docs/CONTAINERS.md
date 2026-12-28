@@ -114,18 +114,16 @@ navidrome has a plain user service next to it that keeps playlists in sync when 
 
 `deploy` runs llama.cpp on `127.0.0.1:11434` and ComfyUI on `127.0.0.1:8188`. Both are pinned (`ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0`, `docker.io/yanwk/comfyui-boot:cu126-slim-20261222`) and covered by `scripts/update-pinned-images.sh`. ComfyUI gets `HF_TOKEN` from `hf-token` in `modules/hosts/rig/secrets/deploy.yml` through `config.sops.placeholder`.
 
-The llama.cpp router offers two presets, `qwen4-35b-a3b` and `qwen4-35b-a3b-uncensored`. It loads one when first requested and leaves it in memory until `/free` unloads it. Both default to a 256K context, and their model files live in `~/containers/llama/models` on `/persist`; run `llama-download [main|uncensored|all]` as `deploy` to fetch them.
+The llama.cpp router offers two presets, `qwen4-35b-a3b` and `qwen4-35b-a3b-uncensored`. It loads one when first requested and keeps it in memory until the other backend needs the GPU or `/free` runs. Both default to a 256K context, and their model files live in `~/containers/llama/models` on `/persist`; run `llama-download [main|uncensored|all]` as `deploy` to fetch them.
 
 GPU access uses NVIDIA CDI: `hardware.nvidia-container-toolkit.enable` generates `/run/cdi/nvidia-container-toolkit.json` at boot and both quadlets pass `PodmanArgs=--device nvidia.com/gpu=all`. `deploy` is in `video` and `render`, so rootless podman can open the devices.
 
-The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for llama.cpp (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. `POST /free` on `8191` unloads llama.cpp models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable llama.cpp or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
+The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for llama.cpp (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. Before forwarding llama inference or ComfyUI `/prompt`, nginx asks `rig-ai` to unload the other backend; if it is still busy after 60 seconds, the request fails with 503. `POST /free` on `8191` unloads llama.cpp models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable llama.cpp or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
 
-Before a game, unload the model without root:
+Before a game, unload both backends without root:
 
 ```
-curl -s -X POST 'http://127.0.0.1:11434/models/unload?wait=1' \
-  -H 'Content-Type: application/json' -d '{"model":"qwen4-35b-a3b"}'
-curl -s -X POST http://127.0.0.1:8188/free
+curl -s -X POST http://127.0.0.1:8190/free
 ```
 
 The containers keep running and only the model memory is freed. `user` owns the session and Steam library; the USB-C card mounts under `/run/media`.
