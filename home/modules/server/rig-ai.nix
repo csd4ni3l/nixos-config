@@ -10,8 +10,9 @@
     from urllib.error import HTTPError, URLError
     from urllib.request import Request, urlopen
 
-    OLLAMA = os.environ.get("RIG_OLLAMA_URL", "http://127.0.0.1:11434")
+    LLAMA = os.environ.get("RIG_LLAMA_URL", "http://127.0.0.1:11434")
     COMFYUI = os.environ.get("RIG_COMFYUI_URL", "http://127.0.0.1:8188")
+    ACTIVE_STATES = {"loaded", "loading", "sleeping"}
     LOCK = threading.Lock()
 
 
@@ -32,34 +33,39 @@
             return raw.decode(errors="replace")
 
 
-    def ollama_ps():
+    def llama_ps():
         try:
-            data = call("GET", OLLAMA + "/api/ps", timeout=5)
+            data = call("GET", LLAMA + "/models", timeout=5)
         except Exception:
             return []
-        models = (data or {}).get("models", [])
-        return [m.get("name") or m.get("model") for m in models if m.get("name") or m.get("model")]
+        models = []
+        for model in (data or {}).get("data", []):
+            name = model.get("id")
+            status = (model.get("status") or {}).get("value")
+            if name and status in ACTIVE_STATES:
+                models.append(name)
+        return models
 
 
-    def free_ollama(timeout=60):
-        names = ollama_ps()
+    def free_llama(timeout=60):
+        names = llama_ps()
         for name in names:
             try:
                 call(
                     "POST",
-                    OLLAMA + "/api/generate",
-                    {"model": name, "keep_alive": 0},
-                    timeout=30,
+                    LLAMA + "/models/unload?wait=1",
+                    {"model": name},
+                    timeout=60,
                 )
             except Exception:
                 pass
         deadline = time.time() + timeout
         while time.time() < deadline:
-            remaining = ollama_ps()
+            remaining = llama_ps()
             if not remaining:
                 return {"ok": True, "unloaded": names}
             time.sleep(0.5)
-        return {"ok": False, "unloaded": names, "remaining": ollama_ps()}
+        return {"ok": False, "unloaded": names, "remaining": llama_ps()}
 
 
     def free_comfyui():
@@ -84,7 +90,7 @@
 
     def free_all():
         with LOCK:
-            return {"ollama": free_ollama(), "comfyui": free_comfyui()}
+            return {"llama": free_llama(), "comfyui": free_comfyui()}
 
 
     class Handler(BaseHTTPRequestHandler):
@@ -102,7 +108,7 @@
         def do_POST(self):
             if self.path == "/free":
                 result = free_all()
-                status = 200 if all(result[name].get("ok", False) for name in ("ollama", "comfyui")) else 503
+                status = 200 if all(result[name].get("ok", False) for name in ("llama", "comfyui")) else 503
                 self.send_json(status, result)
             else:
                 self.send_json(404, {"error": "not found"})
@@ -119,28 +125,28 @@
     def main():
         args = sys.argv[1:]
         if not args or args[0] == "status":
-            print(json.dumps({"ollama": ollama_ps()}))
+            print(json.dumps({"llama": llama_ps()}))
         elif args[0] == "server":
             serve()
         elif args[0] == "free":
             target = args[1] if len(args) > 1 else "all"
-            if target == "ollama":
+            if target == "llama":
                 with LOCK:
-                    result = free_ollama()
+                    result = free_llama()
             elif target == "comfyui":
                 with LOCK:
                     result = free_comfyui()
             elif target == "all":
                 result = free_all()
             else:
-                sys.stderr.write("usage: rig-ai [status|free [ollama|comfyui|all]|server]\n")
+                sys.stderr.write("usage: rig-ai [status|free [llama|comfyui|all]|server]\n")
                 sys.exit(2)
             print(json.dumps(result))
-            ok = result["ollama"].get("ok") and result["comfyui"].get("ok") if target == "all" else result.get("ok", False)
+            ok = result["llama"].get("ok") and result["comfyui"].get("ok") if target == "all" else result.get("ok", False)
             if not ok:
                 sys.exit(1)
         else:
-            sys.stderr.write("usage: rig-ai [status|free [ollama|comfyui|all]|server]\n")
+            sys.stderr.write("usage: rig-ai [status|free [llama|comfyui|all]|server]\n")
             sys.exit(2)
 
 

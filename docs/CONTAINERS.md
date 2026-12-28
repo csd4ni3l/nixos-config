@@ -23,7 +23,7 @@ Every container runs with `Restart=always` and a 5s `RestartSec`, set by the qua
 | User | UID | Runs | Role |
 | --- | --- | --- | --- |
 | `user` | 1000 | your login, the only user allowed over SSH | interactive work; on rig the Plasma/Steam/Sunshine session and games |
-| `deploy` | 1001 | the normal services, including ollama and ComfyUI on rig | the container user, no root, no SSH |
+| `deploy` | 1001 | the normal services, including llama.cpp and ComfyUI on rig | the container user, no root, no SSH |
 | `guest` | 1002 | Wings, the Forgejo runner, the Pangolin Site connector on anotherpublicvm | untrusted workloads: third party game servers and CI jobs |
 
 `deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm, publicvm and rig. `guest` is on publicvm and anotherpublicvm, which has no `deploy` user at all since nothing there needs one. rig has no `guest` and keeps `user` at uid 1000 so the USB-C Steam library is owned identically on both machines.
@@ -54,7 +54,7 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | homelabvm | deploy | degoog | `127.0.0.1:65001` | Google free search |
 | homelabvm | deploy | mcp-gateway, mornye, open-terminal | none | inside OpenWebUI's network |
 | homelabvm | deploy | wyzebridge | `127.0.0.1:50001` and up | Wyze devices to RTSP, five ports, imported but not working yet |
-| rig | deploy | ollama | `127.0.0.1:11434` | local LLM API |
+| rig | deploy | llama | `127.0.0.1:11434` | local LLM API |
 | rig | deploy | comfyui | `127.0.0.1:8188` | image generation UI and API |
 | rig | deploy | rig-ai | `127.0.0.1:8190` | model eviction API behind nginx `8191` |
 | publicvm | deploy | pangolin-site | host network | Pangolin Site connector, the tunnel agent |
@@ -112,17 +112,21 @@ navidrome has a plain user service next to it that keeps playlists in sync when 
 
 ## rig, the GPU services
 
-`deploy` runs ollama on `127.0.0.1:11434` and ComfyUI on `127.0.0.1:8188`. Both are pinned (`docker.io/ollama/ollama:0.40.25`, `docker.io/yanwk/comfyui-boot:cu126-slim-20261215`) and covered by `scripts/update-pinned-images.sh`. ComfyUI gets `HF_TOKEN` from `hf-token` in `modules/hosts/rig/secrets/deploy.yml` through `config.sops.placeholder`.
+`deploy` runs llama.cpp on `127.0.0.1:11434` and ComfyUI on `127.0.0.1:8188`. Both are pinned (`ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0`, `docker.io/yanwk/comfyui-boot:cu126-slim-20261222`) and covered by `scripts/update-pinned-images.sh`. ComfyUI gets `HF_TOKEN` from `hf-token` in `modules/hosts/rig/secrets/deploy.yml` through `config.sops.placeholder`.
+
+The llama.cpp container runs the router with two presets, `qwen4-35b-a3b` and `qwen4-35b-a3b-uncensored`, loaded on first request and only one at a time. Their files live under `~/containers/llama/models` on `/persist`. The main preset uses `Qwen4-35B-A3B-QUASAR-Q3_K_XL-00001-of-00002.gguf` and `ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf_file` from `QUASAR-QAT/Qwen4-35B-A3B-GGUF`; only shard 1 and the table are needed because the repo's root `-00002-of-00002.gguf` is the same IQ4_NL table for one-click clients. The uncensored preset uses `Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf`, its `-00002-of-00002.gguf` PLE shard, and `Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf` from `AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF`. The 256K context and q8_0 KV cache stay in VRAM, the n-gram table stays on NVMe through mmap/lazy loading, the prompt cache is capped at 1 GiB in RAM, and the model stays loaded while idle until `/free` unloads it.
+
+Run `llama-download [main|uncensored|all]` as `deploy` to fetch missing files, resume partial downloads, or skip files already present. It reads `hf-token` at runtime and never runs at boot.
 
 GPU access uses NVIDIA CDI: `hardware.nvidia-container-toolkit.enable` generates `/run/cdi/nvidia-container-toolkit.json` at boot and both quadlets pass `PodmanArgs=--device nvidia.com/gpu=all`. `deploy` is in `video` and `render`, so rootless podman can open the devices.
 
-The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for ollama (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. `POST /free` on `8191` unloads ollama models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable Ollama or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
+The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for llama.cpp (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. `POST /free` on `8191` unloads llama.cpp models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable llama.cpp or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
 
-Before a game, unload the models without root:
+Before a game, unload the loaded preset without root (use `qwen4-35b-a3b-uncensored` for the other preset):
 
 ```
-curl -s http://127.0.0.1:11434/api/generate \
-  -d '{"model":"<model>","keep_alive":0}'
+curl -s -X POST 'http://127.0.0.1:11434/models/unload?wait=1' \
+  -H 'Content-Type: application/json' -d '{"model":"qwen4-35b-a3b"}'
 curl -s -X POST http://127.0.0.1:8188/free
 ```
 

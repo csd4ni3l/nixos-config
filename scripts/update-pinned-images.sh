@@ -29,7 +29,7 @@ entries=(
   "home/modules/server/containers/vikunja.nix|docker.io/vikunja/vikunja||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/freshrss.nix|lscr.io/linuxserver/freshrss||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/freshrss.nix|docker.io/postgres||16\.[0-9]+|-alpine"
-  "home/modules/server/containers/ollama.nix|docker.io/ollama/ollama||[0-9]+\.[0-9]+\.[0-9]+|"
+  "home/modules/server/containers/llama.nix|ghcr.io/ggml-org/llama.cpp|server-cuda-v|[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/comfyui.nix|docker.io/yanwk/comfyui-boot|cu126-slim-|[0-9]{8}|"
 )
 

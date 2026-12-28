@@ -7,7 +7,7 @@
     ./modules/common/default.nix
     ./modules/server/base.nix
 
-    ./modules/server/containers/ollama.nix
+    ./modules/server/containers/llama.nix
     ./modules/server/containers/comfyui.nix
     ./modules/server/rig-ai.nix
   ];

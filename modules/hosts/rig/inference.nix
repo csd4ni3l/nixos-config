@@ -21,7 +21,7 @@
       enable = true;
       appendHttpConfig = "include /run/secrets/rendered/nginx-inference-auth.conf;";
       virtualHosts = {
-        rig-ollama = {
+        rig-llama = {
           listen = [
             {
               addr = "0.0.0.0";

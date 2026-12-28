@@ -39,8 +39,8 @@ My hardened dendritic NixOS configuration for my laptop, desktop tower & VMs. Ev
   - **Theme**: Nord managed through Stylix + zsh-syntax-highlighting + matching Firefox theme extension
   - **Bootloader:** systemd-boot
   - **Users**: privileged user for management/Sunshine, unprivileged deploy user for AI services
-  - **Services:** ollama and ComfyUI as rootless podman quadlets under `deploy` with NVIDIA CDI. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
-  - **Inference API:** authenticated nginx endpoints on TCP 11435 (ollama OpenAI API), 8189 (ComfyUI) and 8191 (`POST /free`), LAN only
+  - **Services:** llama.cpp and ComfyUI as rootless podman quadlets under `deploy` with NVIDIA CDI. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
+  - **Inference API:** authenticated nginx endpoints on TCP 11435 (llama.cpp OpenAI API), 8189 (ComfyUI) and 8191 (`POST /free`), LAN only
   - **Gaming:** Steam, Heroic, Prism, ProtonPlus, AAGL, MangoHud, GameMode and Gamescope, streamed to framework16 with Sunshine and Moonlight
   - **Desktop apps:** Firefox, OBS Studio, mpv, Kate, Dolphin, Konsole, Gwenview, Okular, Ark, KCalc, Proton VPN, Mission Center
   - **Bootloader:** systemd-boot
