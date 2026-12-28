@@ -114,15 +114,13 @@ navidrome has a plain user service next to it that keeps playlists in sync when 
 
 `deploy` runs llama.cpp on `127.0.0.1:11434` and ComfyUI on `127.0.0.1:8188`. Both are pinned (`ghcr.io/ggml-org/llama.cpp:server-cuda-v1.2.0`, `docker.io/yanwk/comfyui-boot:cu126-slim-20261222`) and covered by `scripts/update-pinned-images.sh`. ComfyUI gets `HF_TOKEN` from `hf-token` in `modules/hosts/rig/secrets/deploy.yml` through `config.sops.placeholder`.
 
-The llama.cpp container runs the router with two presets, `qwen4-35b-a3b` and `qwen4-35b-a3b-uncensored`, loaded on first request and only one at a time. Their files live under `~/containers/llama/models` on `/persist`. The main preset uses `Qwen4-35B-A3B-QUASAR-Q3_K_XL-00001-of-00002.gguf` and `ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf_file` from `QUASAR-QAT/Qwen4-35B-A3B-GGUF`; only shard 1 and the table are needed because the repo's root `-00002-of-00002.gguf` is the same IQ4_NL table for one-click clients. The uncensored preset uses `Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf`, its `-00002-of-00002.gguf` PLE shard, and `Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf` from `AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF`. The 256K context and q8_0 KV cache stay in VRAM, the n-gram table stays on NVMe through mmap/lazy loading, the prompt cache is capped at 1 GiB in RAM, and the model stays loaded while idle until `/free` unloads it.
-
-Run `llama-download [main|uncensored|all]` as `deploy` to fetch missing files, resume partial downloads, or skip files already present. It reads `hf-token` at runtime and never runs at boot.
+The llama.cpp router offers two presets, `qwen4-35b-a3b` and `qwen4-35b-a3b-uncensored`. It loads one when first requested and leaves it in memory until `/free` unloads it. Both default to a 256K context, and their model files live in `~/containers/llama/models` on `/persist`; run `llama-download [main|uncensored|all]` as `deploy` to fetch them.
 
 GPU access uses NVIDIA CDI: `hardware.nvidia-container-toolkit.enable` generates `/run/cdi/nvidia-container-toolkit.json` at boot and both quadlets pass `PodmanArgs=--device nvidia.com/gpu=all`. `deploy` is in `video` and `render`, so rootless podman can open the devices.
 
 The containers publish only on loopback. On rig, nginx exposes them to private LAN ranges behind `Authorization: Bearer <token>` from the `inference-token` sops secret: TCP `11435` for llama.cpp (OpenAI-compatible base `http://<rig>:11435/v1`), `8189` for ComfyUI, and `8191` for the `rig-ai` service. `POST /free` on `8191` unloads llama.cpp models and calls ComfyUI `/free`, returning HTTP 200 only when both succeed and 503 otherwise (unreachable llama.cpp or ComfyUI counts as already freed). The token is stripped before requests reach the backends.
 
-Before a game, unload the loaded preset without root (use `qwen4-35b-a3b-uncensored` for the other preset):
+Before a game, unload the model without root:
 
 ```
 curl -s -X POST 'http://127.0.0.1:11434/models/unload?wait=1' \
