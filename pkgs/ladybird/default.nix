@@ -34,11 +34,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "ladybird";
-  version = "2026.52.0";
+  version = "2026.52.1";
 
   src = fetchurl {
     url = "https://apt.ladybird.org/pool/main/l/ladybird/ladybird_${finalAttrs.version}-1~ubuntu24.04_amd64.deb";
-    hash = "sha256-4cEJ4XG0gj5sN4ftEV4phZDUSjMlmKisKra/2hpowkI=";
+    hash = "sha256-lKtSymIJjBdLeJEkUnHqJME6SUjgTR9emn9Dx+ZLQjU=";
   };
 
   nativeBuildInputs = [
