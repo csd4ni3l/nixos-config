@@ -52,7 +52,7 @@ My hardened dendritic NixOS configuration for my laptop, desktop tower & VMs. Ev
   - **System Hardening:** SecureBlue sysctl options and some extras, NTS (Network Time Security), closed firewall (except SSH, Sunshine & inference), disabling unnecessary services, extensive systemctl hardening, DNSCrypt
   - **CLI/TUI:** Zsh with zsh-syntax-highlighting and theming, yazi, btop, htop, eza, fzf, bat, and common tools 
 
-## PublicVM, AnotherPublicVM, HomeLabVM & VPS
+## PublicVM, HomeLabVM & VPS
   - **Containers**: Rootless podman. See [docs/CONTAINERS.md](docs/CONTAINERS.md)
   - **Users**: privileged user for management, unprivileged deploy/guest user for deployment
   - **Bootloader:** systemd-boot
@@ -73,7 +73,6 @@ Installation is done with [nixos-anywhere](https://github.com/nix-community/nixo
 | `framework16` | `/dev/nvme0n1` (LUKS) | `csd4ni3l` | `modules/hosts/framework16/secrets.yml` | no |
 | `rig` | `/dev/nvme0n1` | `user` | `modules/hosts/rig/secrets/*.yml` | yes |
 | `vps` | `/dev/vda` | `user` | `modules/hosts/vps/secrets/*.yml` | yes |
-| `anotherpublicvm` | `/dev/sda` | `user` | `modules/hosts/anotherpublicvm/secrets/*.yml` | yes |
 | `homelabvm` | `/dev/sda` | `user` | `modules/hosts/homelabvm/secrets/*.yml` | yes |
 | `publicvm` | `/dev/sda` | `user` | `modules/hosts/publicvm/secrets/*.yml` | yes |
 

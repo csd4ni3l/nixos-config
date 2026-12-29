@@ -5,7 +5,7 @@
 
 set -uo pipefail
 
-hosts=(framework16 vps homelabvm publicvm anotherpublicvm rig)
+hosts=(framework16 vps homelabvm publicvm rig)
 log=${EVAL_LOG:-eval-errors.log}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

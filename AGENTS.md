@@ -18,7 +18,7 @@ A hardened, dendritic NixOS configuration for one laptop and several VMs.
 
 - `framework16` — the laptop: niri, Dux Shell, LUKS + Limine + Secure Boot,
   Zen kernel, impermanence, jail.nix sandboxing.
-- `vps`, `homelabvm`, `publicvm`, `anotherpublicvm` — servers/VMs: systemd-boot,
+- `vps`, `homelabvm`, `publicvm` — servers/VMs: systemd-boot,
   mainline kernel, rootless podman containers, impermanence.
 
 Everything is modular through flake-parts and `import-tree`. CI is Forgejo Actions:
@@ -163,7 +163,7 @@ Update nixpkgs from abc1234 to def5678:
   `.sops.yaml`.
 - Secret files:
   - `modules/hosts/framework16/secrets.yml` — laptop secrets.
-  - `modules/hosts/{vps,homelabvm,publicvm,anotherpublicvm}/secrets/*.yml` —
+  - `modules/hosts/{vps,homelabvm,publicvm}/secrets/*.yml` —
     per-user files such as `user.yml`, `deploy.yml`, and `guest.yml`.
 - Both the system config and Home Manager use sops; Home Manager sets
   `sops.defaultSopsFile` in `home/{host}.nix`.

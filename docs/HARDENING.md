@@ -1,22 +1,22 @@
 ## What runs where
 
-| Control | framework16 | vps | homelabvm | publicvm | anotherpublicvm | rig |
-| --- | --- | --- | --- | --- | --- | --- |
-| Kernel params and module blacklist | yes | yes | yes | yes | yes | yes |
-| Runtime module lock | yes | yes | yes | yes | yes | yes |
-| `security.protectKernelImage` | yes | yes | yes | yes | yes | yes |
-| SecureBlue sysctl set | yes | yes | yes | yes | yes | yes |
-| Systemd service hardening | yes | yes | yes | yes | yes | yes |
-| No SUID, run0 instead of sudo | yes | yes | yes | yes | yes | yes |
-| `/proc` with `hidepid=2` | yes | yes | yes | yes | yes | yes |
-| Fixed machine-id | yes | yes | yes | yes | yes | yes |
-| NTS time with chrony | yes | yes | yes | yes | yes | yes |
-| Random MAC addresses | yes | no | no | no | no | no |
-| USBGuard | yes | no | no | no | no | no |
-| PAM faillock | yes | no | no | no | no | no |
-| SUID removal for `fusermount3` and `qemu-bridge-helper` | yes | no | no | no | no | FUSE only |
-| Bluetooth service hardening | yes | no | no | no | no | no |
-| CrowdSec | no | yes, as a container | no | no | no | no |
+| Control | framework16 | vps | homelabvm | publicvm | rig |
+| --- | --- | --- | --- | --- | --- |
+| Kernel params and module blacklist | yes | yes | yes | yes | yes |
+| Runtime module lock | yes | yes | yes | yes | yes |
+| `security.protectKernelImage` | yes | yes | yes | yes | yes |
+| SecureBlue sysctl set | yes | yes | yes | yes | yes |
+| Systemd service hardening | yes | yes | yes | yes | yes |
+| No SUID, run0 instead of sudo | yes | yes | yes | yes | yes |
+| `/proc` with `hidepid=2` | yes | yes | yes | yes | yes |
+| Fixed machine-id | yes | yes | yes | yes | yes |
+| NTS time with chrony | yes | yes | yes | yes | yes |
+| Random MAC addresses | yes | no | no | no | no |
+| USBGuard | yes | no | no | no | no |
+| PAM faillock | yes | no | no | no | no |
+| SUID removal for `fusermount3` and `qemu-bridge-helper` | yes | no | no | no | FUSE only |
+| Bluetooth service hardening | yes | no | no | no | no |
+| CrowdSec | no | yes, as a container | no | no | no |
 
 framework16 is the machine you carry around and plug random things into, so it gets USB device control, login lockout and MAC randomisation. The VMs are keys-only SSH servers where most of that would just get in the way. rig is the headless desktop tower: it has no local greeter (greetd autologins to Plasma for Sunshine on a KWin virtual display) and its NVIDIA modules are preloaded at boot because the runtime module lock blocks late modprobes.
 
@@ -99,7 +99,7 @@ The approach has been to add the hardening, see what breaks, then back off that 
 
 ## Network
 
-Firewall on, closed by default. The VPS opens TCP `22, 80, 443, 42712`, UDP `21820, 42712, 51820, 63536`, and UDP `50000-50200` for LiveKit media. `22` is SSH, `80/443` are Pangolin/Gerbil/Traefik, `42712` is the tunnel control channel, `51820/21820/63536` are WireGuard/tunnel UDP, and `50000-50200` carries the WebRTC media. homelabvm allows TCP `80/443` (NPM, from the ISP LAN). publicvm and anotherpublicvm open nothing beyond SSH; their only ingress is the tunnel back to the VPS. rig opens SSH and Moonlight's Sunshine ports (TCP `47984, 47989, 47990, 48010`, UDP `47998, 47999, 48000, 48002, 48010`). There is no Pangolin connector or Tailscale. The llama.cpp and ComfyUI containers stay on loopback; an nginx proxy on rig exposes llama.cpp on TCP `11435`, ComfyUI on `8189` and the `rig-ai` `POST /free` route on `8191` to private LAN ranges, all behind a bearer token from sops.
+Firewall on, closed by default. The VPS opens TCP `22, 80, 443, 42712`, UDP `21820, 42712, 51820, 63536`, and UDP `50000-50200` for LiveKit media. `22` is SSH, `80/443` are Pangolin/Gerbil/Traefik, `42712` is the tunnel control channel, `51820/21820/63536` are WireGuard/tunnel UDP, and `50000-50200` carries the WebRTC media. homelabvm allows TCP `80/443` (NPM, from the ISP LAN). publicvm opens nothing beyond SSH; its only ingress is the tunnel back to the VPS. rig opens SSH and Moonlight's Sunshine ports (TCP `47984, 47989, 47990, 48010`, UDP `47998, 47999, 48000, 48002, 48010`). There is no Pangolin connector or Tailscale. The llama.cpp and ComfyUI containers stay on loopback; an nginx proxy on rig exposes llama.cpp on TCP `11435`, ComfyUI on `8189` and the `rig-ai` `POST /free` route on `8191` to private LAN ranges, all behind a bearer token from sops.
 
 DNS goes through dnscrypt-proxy with a fixed resolver list. No split DNS, no per app filtering. Anything ignoring `/etc/resolv.conf` walks straight past it, which covers containers with hardcoded DNS and apps with built in DoH.
 

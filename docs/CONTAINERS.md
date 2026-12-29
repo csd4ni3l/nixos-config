@@ -24,9 +24,9 @@ Every container runs with `Restart=always` and a 5s `RestartSec`, set by the qua
 | --- | --- | --- | --- |
 | `user` | 1000 | your login, the only user allowed over SSH | interactive work; on rig the Plasma/Steam/Sunshine session and games |
 | `deploy` | 1001 | the normal services, including llama.cpp and ComfyUI on rig | the container user, no root, no SSH |
-| `guest` | 1002 | Wings, the Forgejo runner, the Pangolin Site connector on anotherpublicvm | untrusted workloads: third party game servers and CI jobs |
+| `guest` | 1002 | Wings, the Forgejo runner | untrusted workloads: third party game servers and CI jobs |
 
-`deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm, publicvm and rig. `guest` is on publicvm and anotherpublicvm, which has no `deploy` user at all since nothing there needs one. rig has no `guest` and keeps `user` at uid 1000 so the USB-C Steam library is owned identically on both machines.
+`deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm, publicvm and rig. `guest` is on publicvm. rig has no `guest` and keeps `user` at uid 1000 so the USB-C Steam library is owned identically on both machines.
 
 That split is the security boundary. A Pelican server or a Forgejo Actions job runs as `guest`, so it can't read `/home/deploy`, can't read `deploy`'s sops secrets, and can't touch the containers `deploy` runs. The `guest` services get matching hardening: `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` limited to their state directories, `NoNewPrivileges`, `RestrictNamespaces` and `ProtectProc=invisible`.
 
@@ -63,13 +63,11 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | publicvm | deploy | website | `127.0.0.1:62001` | the site built from the Forgejo registry |
 | publicvm | deploy | privatebin | `127.0.0.1:52001` | encrypted paste, data on tmpfs |
 | publicvm | guest | wings | `127.0.0.1:54001` | Pelican agent API |
-| anotherpublicvm | guest | pangolin-site | host network | Pangolin Site connector, the tunnel agent |
-| anotherpublicvm | guest | forgejo-runner | none | CI, talks to the Forgejo instance |
-| anotherpublicvm | guest | wings | `127.0.0.1:54001` | Pelican agent API |
+| publicvm | guest | forgejo-runner | none | CI, talks to the Forgejo instance |
 
 Nothing is published for `freshrss-postgres`, `karakeep-meilisearch` or `karakeep-chrome`. They live on internal networks with their parent app.
 
-publicvm and anotherpublicvm open no firewall ports beyond SSH, so everything published there stays host local.
+publicvm opens no firewall ports beyond SSH, so everything published there stays host local.
 
 ## vps, the public side
 
@@ -128,11 +126,11 @@ curl -s -X POST http://127.0.0.1:8190/free
 
 The containers keep running and only the model memory is freed. `user` owns the session and Steam library; the USB-C card mounts under `/run/media`.
 
-## publicvm and anotherpublicvm, the untrusted side
+## publicvm, the untrusted side
 
 `deploy` runs Forgejo, the Pelican panel, the site, PrivateBin and the Pangolin Site connector on publicvm. `guest` runs the two things that execute code somebody else wrote.
 
-The Pangolin Site connector is the site side agent for the tunnel back to the VPS, and it runs on both VMs. It's the official Pangolin CLI and speaks the site credentials directly. No capabilities and no TUN device needed, since it uses the userspace WireGuard stack.
+The Pangolin Site connector is the site side agent for the tunnel back to the VPS, and it runs on publicvm. It's the official Pangolin CLI and speaks the site credentials directly. No capabilities and no TUN device needed, since it uses the userspace WireGuard stack.
 
 You'll trip over one thing. The sops keys are still called `newt-id` and friends. They're the site credentials, the names were just left alone.
 
@@ -143,8 +141,6 @@ Wings is the Pelican agent that starts the game server containers. Built from a 
 Its API is the one soft spot here. It binds loopback so nothing else on the LAN can reach it.
 
 The runner and Wings both get the same hardening: a read only home and write access limited to their state directories. Both write into `/persist`, so their state paths are persistence mounts owned by `guest`.
-
-Two hosts run the same pair, so there are two Wings nodes and two runner instances at capacity 1 each, all pointed at the same Forgejo server.
 
 ## Operational notes
 
