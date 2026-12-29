@@ -38,6 +38,7 @@
         ".local/share/Steam"
         ".local/state/dms"
 
+        ".gnupg"
         ".ssh"
       ]
       ++ lib.optionals config.nixcfgs.desktop_extras [
