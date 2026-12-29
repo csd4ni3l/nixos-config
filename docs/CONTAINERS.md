@@ -24,11 +24,11 @@ Every container runs with `Restart=always` and a 5s `RestartSec`, set by the qua
 | --- | --- | --- | --- |
 | `user` | 1000 | your login, the only user allowed over SSH | interactive work; on rig the Plasma/Steam/Sunshine session and games |
 | `deploy` | 1001 | the normal services, including llama.cpp and ComfyUI on rig | the container user, no root, no SSH |
-| `guest` | 1002 | Wings, the Forgejo runner | untrusted workloads: third party game servers and CI jobs |
+| `guest` | 1002 | the Forgejo runner | untrusted workloads: CI jobs |
 
 `deploy` and `guest` both have `linger = true`, so their user services and rootless podman instances come up at boot and outlive a logout. `deploy` is on the VPS, homelabvm, publicvm and rig. `guest` is on publicvm. rig has no `guest` and keeps `user` at uid 1000 so the USB-C Steam library is owned identically on both machines.
 
-That split is the security boundary. A Pelican server or a Forgejo Actions job runs as `guest`, so it can't read `/home/deploy`, can't read `deploy`'s sops secrets, and can't touch the containers `deploy` runs. The `guest` services get matching hardening: `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` limited to their state directories, `NoNewPrivileges`, `RestrictNamespaces` and `ProtectProc=invisible`.
+That split is the security boundary. A Forgejo Actions job runs as `guest`, so it can't read `/home/deploy`, can't read `deploy`'s sops secrets, and can't touch the containers `deploy` runs. The `guest` services get matching hardening: `ProtectSystem=strict`, `ProtectHome=read-only`, `ReadWritePaths` limited to their state directories, `NoNewPrivileges`, `RestrictNamespaces` and `ProtectProc=invisible`.
 
 `AllowUsers` permits only the login user, so getting to a container user means `run0 su deploy`, never SSH.
 
@@ -58,11 +58,9 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | rig | deploy | comfyui | `127.0.0.1:8188` | image generation UI and API |
 | rig | deploy | rig-ai | `127.0.0.1:8190` | model eviction API behind nginx `8191` |
 | publicvm | deploy | pangolin-site | host network | Pangolin Site connector, the tunnel agent |
-| publicvm | deploy | pelican-panel | `127.0.0.1:55001` | game server panel |
 | publicvm | deploy | forgejo | `127.0.0.1:59001` | git |
 | publicvm | deploy | website | `127.0.0.1:62001` | the site built from the Forgejo registry |
 | publicvm | deploy | privatebin | `127.0.0.1:52001` | encrypted paste, data on tmpfs |
-| publicvm | guest | wings | `127.0.0.1:54001` | Pelican agent API |
 | publicvm | guest | forgejo-runner | none | CI, talks to the Forgejo instance |
 
 Nothing is published for `freshrss-postgres`, `karakeep-meilisearch` or `karakeep-chrome`. They live on internal networks with their parent app.
@@ -128,7 +126,7 @@ The containers keep running and only the model memory is freed. `user` owns the 
 
 ## publicvm, the untrusted side
 
-`deploy` runs Forgejo, the Pelican panel, the site, PrivateBin and the Pangolin Site connector on publicvm. `guest` runs the two things that execute code somebody else wrote.
+`deploy` runs Forgejo, the site, PrivateBin and the Pangolin Site connector on publicvm. `guest` runs the Forgejo Actions runner, the thing that executes code somebody else wrote.
 
 The Pangolin Site connector is the site side agent for the tunnel back to the VPS, and it runs on publicvm. It's the official Pangolin CLI and speaks the site credentials directly. No capabilities and no TUN device needed, since it uses the userspace WireGuard stack.
 
@@ -136,11 +134,7 @@ You'll trip over one thing. The sops keys are still called `newt-id` and friends
 
 The Forgejo Actions runner executes CI jobs as rootless containers under the `guest` user. Unprivileged, no volumes, no IPv6, capacity 1, and its podman socket belongs to `guest` rather than the login user.
 
-Wings is the Pelican agent that starts the game server containers. Built from a local package, configured from sops, and running the game servers as uid 1002 in its own bridge network.
-
-Its API is the one soft spot here. It binds loopback so nothing else on the LAN can reach it.
-
-The runner and Wings both get the same hardening: a read only home and write access limited to their state directories. Both write into `/persist`, so their state paths are persistence mounts owned by `guest`.
+The runner gets hardening: a read only home and write access limited to its state directory. It writes into `/persist`, so its state path is a persistence mount owned by `guest`.
 
 ## Operational notes
 

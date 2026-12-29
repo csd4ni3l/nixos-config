@@ -10,7 +10,6 @@
     ./modules/server/containers/pangolin-site.nix
 
     ./modules/server/containers/forgejo.nix
-    ./modules/server/containers/pelican-panel.nix
     ./modules/server/containers/website.nix
     ./modules/server/containers/privatebin.nix
   ];

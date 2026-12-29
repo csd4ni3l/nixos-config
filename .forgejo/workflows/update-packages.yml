@@ -65,7 +65,6 @@ jobs:
             echo "::endgroup::"
           }
 
-          bump pelican-wings
           bump dmemcg-booster
           bump freehand
           bump open-terminal

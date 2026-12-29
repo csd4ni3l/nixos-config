@@ -17,7 +17,6 @@
       self.nixosModules.podman
       self.nixosModules.ssh
       self.nixosModules.sops
-      self.nixosModules.wings
       self.nixosModules.forgejo-runner
 
       # hardening
@@ -57,24 +56,6 @@
       extraGroups = [];
       shell = pkgs.zsh;
       linger = true;
-    };
-
-    environment.persistence."/persist/wings" = {
-      hideMounts = true;
-      directories = [
-        {
-          directory = "/var/lib/pelican";
-          user = "guest";
-          group = "users";
-          mode = "0700";
-        }
-        {
-          directory = "/var/log/pelican";
-          user = "guest";
-          group = "users";
-          mode = "0750";
-        }
-      ];
     };
 
     environment.persistence."/persist/forgejo-runner" = {

@@ -151,7 +151,7 @@ virt-manager isn't in `libvirtd`. It uses a rootless session, so group membershi
 
 Root is one password prompt away and run0 always asks, so there's no unattended escalation path and an unattended rebuild isn't possible. That also means it works over SSH, since run0 goes through systemd and can use the wall prompt.
 
-User namespaces and rootless containers are the boundary for anything untrusted. The `guest` user exists so third party game servers and CI jobs can't read files `deploy` owns.
+User namespaces and rootless containers are the boundary for anything untrusted. The `guest` user exists so CI jobs can't read files `deploy` owns.
 
 ## Known gaps
 

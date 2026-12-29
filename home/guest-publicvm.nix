@@ -8,7 +8,6 @@
     ./modules/common/default.nix
     ./modules/server/base.nix
     ./modules/server/services/forgejo-runner.nix
-    ./modules/server/services/wings.nix
   ];
 
   sops.defaultSopsFile = ../modules/hosts/publicvm/secrets/guest.yml;
