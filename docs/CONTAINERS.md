@@ -14,7 +14,7 @@ A Home Manager activation step pre-creates the data directories so volumes mount
 
 Changes get picked up on their own. Home Manager activation reloads systemd and restarts the quadlet services it finds, so editing a container takes effect on the next rebuild without a manual reload.
 
-Nothing self-updates. Images are pinned to explicit tags, bumped by `scripts/update-pinned-images.sh` through a scheduled PR, and applied on rebuild. Two images sit out of the bump on purpose, meilisearch because Karakeep is tested against a specific version, and website because CI builds it. The three local builds are pinned by digest.
+Nothing self-updates. Images are pinned to explicit tags, bumped by `scripts/update-pinned-images.sh` through a scheduled PR, and applied on rebuild. One image sits out of the bump on purpose, meilisearch because Karakeep is tested against a specific version. The three local builds are pinned by digest.
 
 Every container runs with `Restart=always` and a 5s `RestartSec`, set by the quadlet helper. None of them are one-shot jobs, so a clean exit should still bring the service back. Stop one with `systemctl --user stop <name>.service`; `podman stop` bypasses systemd and the unit restarts.
 
@@ -59,8 +59,6 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | rig | deploy | rig-ai | `127.0.0.1:8190` | model eviction API behind nginx `8191` |
 | publicvm | deploy | pangolin-site | host network | Pangolin Site connector, the tunnel agent |
 | publicvm | deploy | forgejo | `127.0.0.1:59001` | git |
-| publicvm | deploy | website | `127.0.0.1:62001` | the site built from the Forgejo registry |
-| publicvm | deploy | privatebin | `127.0.0.1:52001` | encrypted paste, data on tmpfs |
 | publicvm | guest | forgejo-runner | none | CI, talks to the Forgejo instance |
 
 Nothing is published for `freshrss-postgres`, `karakeep-meilisearch` or `karakeep-chrome`. They live on internal networks with their parent app.
@@ -126,7 +124,7 @@ The containers keep running and only the model memory is freed. `user` owns the 
 
 ## publicvm, the untrusted side
 
-`deploy` runs Forgejo, the site, PrivateBin and the Pangolin Site connector on publicvm. `guest` runs the Forgejo Actions runner, the thing that executes code somebody else wrote.
+`deploy` runs Forgejo and the Pangolin Site connector on publicvm. `guest` runs the Forgejo Actions runner, the thing that executes code somebody else wrote.
 
 The Pangolin Site connector is the site side agent for the tunnel back to the VPS, and it runs on publicvm. It's the official Pangolin CLI and speaks the site credentials directly. No capabilities and no TUN device needed, since it uses the userspace WireGuard stack.
 

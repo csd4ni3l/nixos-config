@@ -10,8 +10,6 @@
     ./modules/server/containers/pangolin-site.nix
 
     ./modules/server/containers/forgejo.nix
-    ./modules/server/containers/website.nix
-    ./modules/server/containers/privatebin.nix
   ];
 
   sops.defaultSopsFile = ../modules/hosts/publicvm/secrets/deploy.yml;

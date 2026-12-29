@@ -17,7 +17,6 @@ entries=(
   "home/modules/server/containers/wyzebridge.nix|docker.io/idisposablegithub365/wyze-bridge||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/nginx-proxy-manager.nix|docker.io/jc21/nginx-proxy-manager||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/vaultwarden.nix|docker.io/vaultwarden/server||[0-9]+\.[0-9]+\.[0-9]+|-alpine"
-  "home/modules/server/containers/privatebin.nix|docker.io/privatebin/nginx-fpm-alpine||[0-9]+\.[0-9]+\.[0-9]+|-alpine3\.[0-9]+"
   "home/modules/server/containers/ntfy.nix|docker.io/binwiederhier/ntfy|v|[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/karakeep.nix|ghcr.io/karakeep-app/karakeep||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/karakeep.nix|ghcr.io/karakeep-app/karakeep-chrome||[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+|"
