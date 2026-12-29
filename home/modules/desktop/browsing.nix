@@ -81,6 +81,7 @@
           // Anti-fingerprinting
           user_pref("privacy.resistFingerprinting", true);
           user_pref("privacy.resistFingerprinting.pbmode", true);
+          user_pref("privacy.resistFingerprinting.exemptedDomains", "csd4ni3l.hu,*.csd4ni3l.hu"); // NOTE: some local services break with spoofed DPR
           user_pref("privacy.resistFingerprinting.letterboxing", false);
           user_pref("privacy.resistFingerprinting.skipEarlyBlankFirstPaint", true);
           user_pref("privacy.spoof_english", 2);
