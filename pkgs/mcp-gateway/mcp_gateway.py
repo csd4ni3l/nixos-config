@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import shlex
+import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from typing import Any
@@ -35,6 +36,7 @@ log = logging.getLogger("mcp-gateway")
 DEFAULT_CONFIG = "/config.yaml"
 SEARCH_LIMIT = 8
 MAX_DESCRIPTION = 160
+BACKEND_RETRY_COOLDOWN = 60.0
 
 
 def _one_line(value: Any, limit: int = 300) -> str:
@@ -88,10 +90,32 @@ class Backend:
         self._tools: list[types.Tool] | None = None
         self._tools_lock = asyncio.Lock()
         self._last_error: str | None = None
+        self._last_error_at: float | None = None
 
     @property
     def last_error(self) -> str | None:
         return self._last_error
+
+    @property
+    def cached_tools(self) -> list[types.Tool] | None:
+        return self._tools
+
+    def in_cooldown(
+        self, cooldown: float = BACKEND_RETRY_COOLDOWN
+    ) -> bool:
+        return (
+            self._last_error is not None
+            and self._last_error_at is not None
+            and time.monotonic() - self._last_error_at < cooldown
+        )
+
+    def mark_error(self, message: str) -> None:
+        self._last_error = _one_line(message, 200)
+        self._last_error_at = time.monotonic()
+
+    def clear_error(self) -> None:
+        self._last_error = None
+        self._last_error_at = None
 
     async def _connect(self) -> tuple[AsyncExitStack, ClientSession]:
         stack = AsyncExitStack()
@@ -150,7 +174,7 @@ class Backend:
                     if job.kind == "list_tools":
                         result = await session.list_tools()
                         self._tools = list(result.tools)
-                        self._last_error = None
+                        self.clear_error()
                         log.info(
                             "%s: ready (%d tools)",
                             self.name,
@@ -160,7 +184,7 @@ class Backend:
                     elif job.kind == "call_tool":
                         tool_name, arguments = job.payload
                         result = await session.call_tool(tool_name, arguments)
-                        self._last_error = None
+                        self.clear_error()
                         job.future.set_result(result)
                     else:
                         raise RuntimeError(f"unknown job: {job.kind}")
@@ -169,9 +193,7 @@ class Backend:
                         job.future.cancel()
                     raise
                 except Exception as exc:
-                    self._last_error = _one_line(
-                        f"{type(exc).__name__}: {exc}", 200
-                    )
+                    self.mark_error(f"{type(exc).__name__}: {exc}")
                     log.warning(
                         "%s: unavailable: %s (will reconnect on next use)",
                         self.name,
@@ -235,22 +257,44 @@ class Gateway:
         self,
     ) -> tuple[list[tuple[Backend, types.Tool]], list[tuple[str, str]]]:
         names = list(self.backends)
-        fetched = await asyncio.gather(
-            *(self.backends[name].get_tools() for name in names),
-            return_exceptions=True,
-        )
-
         tools: list[tuple[Backend, types.Tool]] = []
         unavailable: list[tuple[str, str]] = []
-        for name, result in zip(names, fetched):
+        active: list[str] = []
+
+        for name in names:
+            backend = self.backends[name]
+            if backend.in_cooldown():
+                if backend.cached_tools is not None:
+                    for tool in backend.cached_tools:
+                        tools.append((backend, tool))
+                unavailable.append(
+                    (name, backend.last_error or "unavailable")
+                )
+            else:
+                active.append(name)
+
+        fetched = (
+            await asyncio.gather(
+                *(self.backends[name].get_tools() for name in active),
+                return_exceptions=True,
+            )
+            if active
+            else []
+        )
+
+        for name, result in zip(active, fetched):
             backend = self.backends[name]
             if isinstance(result, BaseException):
-                message = _one_line(f"{type(result).__name__}: {result}", 200)
-                backend._last_error = message
+                message = backend.last_error or _one_line(
+                    f"{type(result).__name__}: {result}", 200
+                )
+                backend.mark_error(message)
                 unavailable.append((name, message))
                 continue
             for tool in result:
                 tools.append((backend, tool))
+            if backend.last_error is not None:
+                unavailable.append((name, backend.last_error))
         return tools, unavailable
 
     async def search(self, query: str) -> str:
@@ -383,12 +427,8 @@ class BearerAuthMiddleware:
             return
 
         path = scope.get("path", "")
-        if path in self.public_paths:
-            if path == "/health":
-                response = JSONResponse({"status": "ok"})
-            else:
-                await self.app(scope, receive, send)
-                return
+        if path == "/health" and path in self.public_paths:
+            response = JSONResponse({"status": "ok"})
             await response(scope, receive, send)
             return
 
