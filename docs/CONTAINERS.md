@@ -93,7 +93,7 @@ Four stacks have their own wiring:
 
 - Karakeep reaches its own Meilisearch and a headless Chrome for metadata by hostname. Tagging and embeddings go to OpenRouter.
 - FreshRSS has its own Postgres, never published.
-- The MCP gateway sits inside OpenWebUI's network namespace. One endpoint instead of eleven MCP servers, with every backend spawned as a child process. Nothing reaches it except OpenWebUI, and it needs the bearer token.
+- The MCP gateway sits inside OpenWebUI's network namespace. One endpoint instead of fourteen MCP servers, with every backend spawned as a child process except Vikunja's official HTTP endpoint. Nothing reaches it except OpenWebUI, and it needs the bearer token.
 - Mornye shares that namespace too: a local build of an extension-based downloader for Tidal, Deezer and Qobuz, with data and downloads volumes of its own and a web UI on port 64500.
 
 open-terminal is the most privileged thing in this file. It runs arbitrary shell commands and all the containment is in the mounts: the music directory read write, its own work directory, and Mornye's shared downloads directory. Anything reachable from the container network is one `curl` away from a shell on it. OpenWebUI reaches it through its own namespace and it has to be added as an Open Terminal integration rather than a tool server.

@@ -22,11 +22,18 @@
     patches = [./slsk-dest-dir.patch];
   };
 
-  # Merge the MCP source into the slsk build context so both COPY paths resolve.
+  ncoreSrc = pkgs.fetchgit {
+    url = "https://git.csd4ni3l.hu/csd4ni3l/ncore-mcp.git";
+    rev = "0bc638e9b444551b9b7af4a85a9c809513789246";
+    hash = "sha256-j6n0aZxQAwgKL6bUFpV1uv4X+7OF2RqRXWXU9papQpU=";
+  };
+
+  # Merge the MCP sources into the slsk build context so all COPY paths resolve.
   gatewayContext = pkgs.runCommand "mcp-gateway-build-context" {} ''
     cp -a ${slskSrc}/. $out/
     chmod -R u+w $out
     cp -a ${./../../../../pkgs/mornye-mcp} $out/mornye-mcp
+    cp -a ${ncoreSrc} $out/ncore-mcp
   '';
 
   mornyeMcpFingerprint = builtins.hashString "sha256" (toString (builtins.path {
@@ -79,22 +86,30 @@
     RUN uv sync --frozen --no-dev --no-install-project
     COPY . .
     COPY --chown=gateway:gateway mornye-mcp /build/mornye-mcp
+    COPY --chown=gateway:gateway ncore-mcp /build/ncore-mcp
     RUN uv sync --frozen --no-dev \
-     && chmod -R a+rX /opt/slsk-venv /opt/uv
+     && chmod -R a+rX /opt/slsk-venv /opt/uv \
+     && cd /build/ncore-mcp \
+     && UV_PROJECT_ENVIRONMENT=/opt/ncore-venv uv sync --frozen --no-dev \
+     && chmod -R a+rX /opt/ncore-venv
 
     RUN mkdir -p /home/gateway/.local /home/gateway/.cache \
      && chown -R gateway:gateway /home/gateway /opt/uv/cache
     USER gateway
     ENV HOME=/home/gateway
     ENV UV_TOOL_BIN_DIR=/home/gateway/.local/bin
-    RUN uv tool install mcp-nixos==3.1.0
+    RUN uv tool install mcp-nixos==3.1.0 \
+     && uv tool install 'qbt-kit[mcp]==0.1.3'
 
     ARG MORNYE_MCP_FINGERPRINT=unknown
     RUN echo "mornye-mcp source fingerprint: ''${MORNYE_MCP_FINGERPRINT}" \
      && uv tool install --from /build/mornye-mcp mornye-mcp --force --no-cache
   '';
 in {
-  homelab.containerDirs = ["${config.home.homeDirectory}/containers/playwright-mcp"];
+  homelab.containerDirs = [
+    "${config.home.homeDirectory}/containers/playwright-mcp"
+    "${config.home.homeDirectory}/containers/mcp-gateway/torrents"
+  ];
 
   sops.secrets."navidrome-mcp-navidrome-url" = {};
   sops.secrets."navidrome-mcp-navidrome-username" = {};
@@ -107,6 +122,13 @@ in {
   sops.secrets."freshrss-mcp-user" = {};
   sops.secrets."freshrss-mcp-api-password" = {};
   sops.secrets."ntfy-mcp-url" = {};
+  sops.secrets."vikunja-mcp-url" = {};
+  sops.secrets."vikunja-mcp-token" = {};
+  sops.secrets."ncore-mcp-username" = {};
+  sops.secrets."ncore-mcp-password" = {};
+  sops.secrets."qbittorrent-mcp-url" = {};
+  sops.secrets."qbittorrent-mcp-username" = {};
+  sops.secrets."qbittorrent-mcp-password" = {};
 
   sops.templates."mcp-gateway-config".content = ''
     server:
@@ -174,6 +196,26 @@ in {
       playwright:
         description: "Undetected browser automation (Patchright)"
         command: playwright-mcp --config /etc/playwright-mcp/config.json --isolated --no-sandbox
+      vikunja:
+        description: "Vikunja tasks, projects and labels (official MCP)"
+        http_url: "${config.sops.placeholder."vikunja-mcp-url"}"
+        streamable_http: true
+        headers:
+          Authorization: "Bearer ${config.sops.placeholder."vikunja-mcp-token"}"
+      ncore:
+        description: "nCore torrent search, details and .torrent downloads (read-only)"
+        command: /opt/ncore-venv/bin/ncore-mcp
+        env:
+          NCORE_USERNAME: "${config.sops.placeholder."ncore-mcp-username"}"
+          NCORE_PASSWORD: "${config.sops.placeholder."ncore-mcp-password"}"
+          NCORE_DOWNLOAD_DIR: /torrents
+      qbittorrent:
+        description: "qBittorrent torrent management"
+        command: /home/gateway/.local/bin/qbt-mcp
+        env:
+          QBT_URL: "${config.sops.placeholder."qbittorrent-mcp-url"}"
+          QBT_USERNAME: "${config.sops.placeholder."qbittorrent-mcp-username"}"
+          QBT_PASSWORD: "${config.sops.placeholder."qbittorrent-mcp-password"}"
   '';
 
   home.file.".config/playwright-mcp/config.json".text = ''
@@ -211,6 +253,7 @@ in {
     volumes = [
       "${home}/.config/sops-nix/secrets/rendered/mcp-gateway-config:/config.yaml:ro"
       "${home}/containers/navidrome/music:/music"
+      "${home}/containers/mcp-gateway/torrents:/torrents"
       "${home}/.config/playwright-mcp/config.json:/etc/playwright-mcp/config.json:ro"
     ];
     environment = ["MCP_GATEWAY_LOG_LEVEL=info"];
