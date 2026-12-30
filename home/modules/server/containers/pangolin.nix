@@ -22,7 +22,7 @@ in {
     // quadlet.mkQuadletFile {
       name = "pangolin";
       description = "Pangolin Control Panel";
-      image = "docker.io/fosrl/pangolin:1.28.3";
+      image = "docker.io/fosrl/pangolin:1.29.1";
       network = "pangolin.network";
       volumes = ["%h/containers/pangolin/config:/app/config:Z"];
       health = {
