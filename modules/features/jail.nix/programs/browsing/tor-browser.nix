@@ -13,7 +13,7 @@
         (with jail.combinators; [
           default
           network
-          (unsafe-add-raw-args "--bind-try \"$HOME/.config/tor-browser\" \"$HOME/.tor project\"")
+          (unsafe-add-raw-args "--bind-try \"$HOME/.config/tor-browser\" \"$HOME/.tor-browser\"")
         ]))
     ];
   };
