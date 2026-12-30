@@ -31,10 +31,10 @@
   # Merge the MCP sources into the slsk build context so all COPY paths resolve.
   gatewayContext = pkgs.runCommand "mcp-gateway-build-context" {} ''
     cp -a ${slskSrc}/. $out/
+    chmod -R u+w $out
     cp -a ${./../../../../pkgs/mornye-mcp} $out/mornye-mcp
     cp -a ${./../../../../pkgs/mcp-gateway} $out/mcp-gateway
     cp -a ${ncoreSrc} $out/ncore-mcp
-    chmod -R u+w $out
   '';
 
   mornyeMcpFingerprint = builtins.hashString "sha256" (toString (builtins.path {
