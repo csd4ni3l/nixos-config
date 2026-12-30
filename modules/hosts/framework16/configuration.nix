@@ -67,6 +67,7 @@
       self.nixosModules.NicotinePlus
       self.nixosModules.Obsidian
       self.nixosModules.ObsStudio
+      self.nixosModules.OpenCode
       self.nixosModules.OrcaSlicer
       self.nixosModules.PearDesktop
       self.nixosModules.PrismLauncher

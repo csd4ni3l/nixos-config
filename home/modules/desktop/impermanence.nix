@@ -57,6 +57,7 @@
         ".local/share/audacity"
         ".local/share/uv"
         ".local/share/opentui"
+        ".local/share/opencode/snapshot"
         ".local/share/zed"
         ".local/share/jrnl"
         ".local/share/deckcraft"
@@ -81,6 +82,14 @@
       ++ lib.optionals config.nixcfgs.desktop_extras [
         ".config/supersonic/config.toml"
         ".rustup/settings.toml"
+
+        ".local/share/opencode/account.json"
+        ".local/share/opencode/auth.json"
+        ".local/share/opencode/opencode.db"
+        ".local/share/opencode/opencode-stable.db"
+
+        ".local/state/opencode/model.json"
+
         ".config/proxmox-backup/fingerprints"
       ];
   };
