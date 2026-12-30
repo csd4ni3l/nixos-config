@@ -31,9 +31,10 @@
   # Merge the MCP sources into the slsk build context so all COPY paths resolve.
   gatewayContext = pkgs.runCommand "mcp-gateway-build-context" {} ''
     cp -a ${slskSrc}/. $out/
-    chmod -R u+w $out
     cp -a ${./../../../../pkgs/mornye-mcp} $out/mornye-mcp
+    cp -a ${./../../../../pkgs/mcp-gateway} $out/mcp-gateway
     cp -a ${ncoreSrc} $out/ncore-mcp
+    chmod -R u+w $out
   '';
 
   mornyeMcpFingerprint = builtins.hashString "sha256" (toString (builtins.path {
@@ -42,9 +43,13 @@
   }));
 
   containerfile = pkgs.writeText "mcp-gateway-Containerfile" ''
-    FROM ghcr.io/mikkoparkkola/mcp-gateway:3.5.1@sha256:96b8e1ae09941bf0bc2ed07d2e94f3d5cfd73861b720a5b1c7629f560dd3232c
+    FROM docker.io/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
     USER root
+
+    RUN groupadd --gid 1001 gateway \
+     && useradd --uid 1001 --gid 1001 --create-home --home-dir /home/gateway \
+          --shell /usr/sbin/nologin gateway
 
     RUN apt-get update \
      && apt-get install -y --no-install-recommends ca-certificates curl gnupg git \
@@ -87,11 +92,13 @@
     COPY . .
     COPY --chown=gateway:gateway mornye-mcp /build/mornye-mcp
     COPY --chown=gateway:gateway ncore-mcp /build/ncore-mcp
+    COPY --chown=gateway:gateway mcp-gateway /build/mcp-gateway
     RUN uv sync --frozen --no-dev \
      && chmod -R a+rX /opt/slsk-venv /opt/uv \
      && cd /build/ncore-mcp \
      && UV_PROJECT_ENVIRONMENT=/opt/ncore-venv uv sync --frozen --no-dev \
-     && chmod -R a+rX /opt/ncore-venv
+     && chmod -R a+rX /opt/ncore-venv \
+     && python3 -m pip install --no-cache-dir /build/mcp-gateway
 
     RUN mkdir -p /home/gateway/.local /home/gateway/.cache \
      && chown -R gateway:gateway /home/gateway /opt/uv/cache
@@ -104,6 +111,8 @@
     ARG MORNYE_MCP_FINGERPRINT=unknown
     RUN echo "mornye-mcp source fingerprint: ''${MORNYE_MCP_FINGERPRINT}" \
      && uv tool install --from /build/mornye-mcp mornye-mcp --force --no-cache
+
+    CMD ["mcp-gateway", "--config", "/config.yaml"]
   '';
 in {
   homelab.containerDirs = [
@@ -133,15 +142,13 @@ in {
 
   sops.templates."mcp-gateway-config".content = ''
     server:
-      host: 127.0.0.1
+      host: 0.0.0.0
       port: 39400
     auth:
       enabled: true
       bearer_token: "${config.sops.placeholder."mcp-gateway-token"}"
       public_paths:
         - /health
-    meta_mcp:
-      enabled: true
     backends:
       navidrome:
         description: "Navidrome music library and radio station management"
