@@ -129,6 +129,7 @@ in {
   sops.secrets."qbittorrent-mcp-url" = {};
   sops.secrets."qbittorrent-mcp-username" = {};
   sops.secrets."qbittorrent-mcp-password" = {};
+  sops.secrets."degoog-mcp-auth-token" = {};
 
   sops.templates."mcp-gateway-config".content = ''
     server:
@@ -216,6 +217,12 @@ in {
           QBT_URL: "${config.sops.placeholder."qbittorrent-mcp-url"}"
           QBT_USERNAME: "${config.sops.placeholder."qbittorrent-mcp-username"}"
           QBT_PASSWORD: "${config.sops.placeholder."qbittorrent-mcp-password"}"
+      degoog:
+        description: "Degoog web search, scraping and research"
+        http_url: "http://127.0.0.1:4443/mcp"
+        streamable_http: true
+        headers:
+          Authorization: "Bearer ${config.sops.placeholder."degoog-mcp-auth-token"}"
   '';
 
   home.file.".config/playwright-mcp/config.json".text = ''

@@ -52,7 +52,7 @@ Everything in the 5xxxx and 6xxxx range is bound to `127.0.0.1` and reachable on
 | homelabvm | deploy | karakeep | `127.0.0.1:63001` | bookmarks |
 | homelabvm | deploy | openwebui | `127.0.0.1:64001` | local LLM UI |
 | homelabvm | deploy | degoog | `127.0.0.1:65001` | Google free search |
-| homelabvm | deploy | mcp-gateway, mornye, open-terminal | none | inside OpenWebUI's network |
+| homelabvm | deploy | mcp-gateway, degoog-mcp, mornye, open-terminal | none | inside OpenWebUI's network |
 | homelabvm | deploy | wyzebridge | `127.0.0.1:50001` and up | Wyze devices to RTSP, five ports, imported but not working yet |
 | rig | deploy | llama | `127.0.0.1:11434` | local LLM API |
 | rig | deploy | comfyui | `127.0.0.1:8188` | image generation UI and API |
@@ -93,7 +93,7 @@ Four stacks have their own wiring:
 
 - Karakeep reaches its own Meilisearch and a headless Chrome for metadata by hostname. Tagging and embeddings go to OpenRouter.
 - FreshRSS has its own Postgres, never published.
-- The MCP gateway sits inside OpenWebUI's network namespace. One endpoint instead of fourteen MCP servers, with every backend spawned as a child process except Vikunja's official HTTP endpoint. Nothing reaches it except OpenWebUI, and it needs the bearer token.
+- The MCP gateway sits inside OpenWebUI's network namespace. One endpoint instead of fifteen MCP servers, with every backend spawned as a child process except the Vikunja and degoog HTTP sidecars. Nothing reaches it except OpenWebUI, and it needs the bearer token.
 - Mornye shares that namespace too: a local build of an extension-based downloader for Tidal, Deezer and Qobuz, with data and downloads volumes of its own and a web UI on port 64500.
 
 open-terminal is the most privileged thing in this file. It runs arbitrary shell commands and all the containment is in the mounts: the music directory read write, its own work directory, and Mornye's shared downloads directory. Anything reachable from the container network is one `curl` away from a shell on it. OpenWebUI reaches it through its own namespace and it has to be added as an Open Terminal integration rather than a tool server.

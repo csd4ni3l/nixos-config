@@ -8,6 +8,7 @@
     ./modules/server/base.nix
 
     ./modules/server/containers/degoog.nix
+    ./modules/server/containers/degoog-mcp.nix
     ./modules/server/containers/nginx-proxy-manager.nix
     ./modules/server/containers/vikunja.nix
     ./modules/server/containers/freshrss.nix

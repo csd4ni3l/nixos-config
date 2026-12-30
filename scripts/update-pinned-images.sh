@@ -24,6 +24,7 @@ entries=(
   "home/modules/server/containers/navidrome.nix|docker.io/deluan/navidrome||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/ittools.nix|ghcr.io/sharevb/it-tools||[0-9]{4}\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/degoog.nix|ghcr.io/degoog-org/degoog||[0-9]+\.[0-9]+\.[0-9]+|"
+  "home/modules/server/containers/degoog-mcp.nix|ghcr.io/degoog-org/mcp||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/vikunja.nix|docker.io/vikunja/vikunja||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/freshrss.nix|lscr.io/linuxserver/freshrss||[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/freshrss.nix|docker.io/postgres||16\.[0-9]+|-alpine"
