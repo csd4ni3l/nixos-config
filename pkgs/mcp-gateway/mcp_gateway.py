@@ -97,6 +97,7 @@ class Backend:
         stack = AsyncExitStack()
         try:
             if self.http_url:
+                log.info("%s: connecting to %s", self.name, self.http_url)
                 client = create_mcp_http_client(headers=self.headers or None)
                 await stack.enter_async_context(client)
                 streams = await stack.enter_async_context(
@@ -105,6 +106,7 @@ class Backend:
             else:
                 if not self.command:
                     raise RuntimeError("backend has neither http_url nor command")
+                log.info("%s: starting %s", self.name, " ".join(self.command))
                 params = StdioServerParameters(
                     command=self.command[0],
                     args=self.command[1:],
@@ -117,6 +119,7 @@ class Backend:
                 ClientSession(streams[0], streams[1])
             )
             await session.initialize()
+            log.info("%s: connected", self.name)
             return stack, session
         except BaseException:
             with contextlib.suppress(Exception):
@@ -148,6 +151,11 @@ class Backend:
                         result = await session.list_tools()
                         self._tools = list(result.tools)
                         self._last_error = None
+                        log.info(
+                            "%s: ready (%d tools)",
+                            self.name,
+                            len(self._tools),
+                        )
                         job.future.set_result(self._tools)
                     elif job.kind == "call_tool":
                         tool_name, arguments = job.payload
@@ -163,6 +171,11 @@ class Backend:
                 except Exception as exc:
                     self._last_error = _one_line(
                         f"{type(exc).__name__}: {exc}", 200
+                    )
+                    log.warning(
+                        "%s: unavailable: %s (will reconnect on next use)",
+                        self.name,
+                        self._last_error,
                     )
                     await self._teardown(stack, session)
                     stack = None
@@ -417,6 +430,12 @@ async def _serve(config: dict[str, Any], token: str, public_paths: set[str]) -> 
         log_level = "INFO"
 
     gateway = Gateway(config.get("backends") or {})
+    backend_names = ", ".join(gateway.backends) or "none"
+    log.info(
+        "configured %d backends (lazy connect): %s",
+        len(gateway.backends),
+        backend_names,
+    )
 
     mcp = MCPServer(
         "mcp-gateway",
@@ -483,6 +502,7 @@ async def _serve(config: dict[str, Any], token: str, public_paths: set[str]) -> 
         access_log=False,
     )
     server = uvicorn.Server(uvicorn_config)
+    log.info("listening on http://%s:%s/mcp", host, port)
     try:
         await server.serve()
     finally:
