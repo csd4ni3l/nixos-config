@@ -34,6 +34,7 @@
   libXScrnSaver,
   libXt,
   libXtst,
+  libva,
   libxcb,
   libuuid,
   libxml2,
@@ -85,6 +86,7 @@
     libXScrnSaver
     libXt
     libXtst
+    libva
     libxcb
     libuuid
     nspr
