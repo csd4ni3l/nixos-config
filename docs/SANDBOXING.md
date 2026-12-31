@@ -66,7 +66,7 @@ Either way there's no egress filtering. An app with `network` reaches the router
 | --- | --- | --- | --- |
 | Firefox | yes | `~/Downloads`, `~/.config/mozilla`, `~/.cache/mozilla`, `~/Documents/firefox` | full `/dev` on framework16, or a FIDO token |
 | Ladybird | yes | `~/Downloads`, `~/.config/Ladybird`, `~/.local/share/Ladybird`, `~/.cache/Ladybird` | |
-| Tor Browser | yes | `~/.config/tor-browser` as `~/.tor-browser` | nothing else from home |
+| Tor Browser | yes | `~/.config/tor-browser` as `~/.config/tor project` | nothing else from home |
 | Slick | yes | `~/.config/slick`, `~/.cache/slick`, `~/Downloads` | keyring access |
 | Fluxer | yes | `~/.config/fluxercanary`, `~/Downloads` | |
 | WordCraft | no | `~/Documents`, `~/Downloads`, own config and share | documents |
