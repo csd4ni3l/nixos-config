@@ -30,6 +30,7 @@ entries=(
   "home/modules/server/containers/freshrss.nix|docker.io/postgres||16\.[0-9]+|-alpine"
   "home/modules/server/containers/llama.nix|ghcr.io/ggml-org/llama.cpp|server-cuda-v|[0-9]+\.[0-9]+\.[0-9]+|"
   "home/modules/server/containers/comfyui.nix|docker.io/yanwk/comfyui-boot|cu126-slim-|[0-9]{8}|"
+  "home/modules/server/containers/frigate.nix|ghcr.io/blakeblackshear/frigate||[0-9]+\.[0-9]+\.[0-9]+|-tensorrt"
 )
 
 changed=false

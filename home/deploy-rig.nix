@@ -9,6 +9,8 @@
 
     ./modules/server/containers/llama.nix
     ./modules/server/containers/comfyui.nix
+    ./modules/server/containers/wyzebridge.nix
+    ./modules/server/containers/frigate.nix
     ./modules/server/rig-ai.nix
   ];
 
