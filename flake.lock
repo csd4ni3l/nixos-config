@@ -529,6 +529,19 @@
         "type": "github"
       }
     },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1798585937,
+        "narHash": "sha256-LNNNUudYrY2Rjkjh9I+2lI4ZL5zYsYkN26Wcy152fX0=",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1155246.0a961f2ba865/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -570,7 +583,8 @@
         "nixpkgs": "nixpkgs_2",
         "slick": "slick",
         "sops-nix": "sops-nix",
-        "stylix": "stylix"
+        "stylix": "stylix",
+        "tokamak": "tokamak"
       }
     },
     "rust-overlay": {
@@ -743,6 +757,25 @@
       "original": {
         "owner": "tinted-theming",
         "repo": "base16-zed",
+        "type": "github"
+      }
+    },
+    "tokamak": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1798807947,
+        "narHash": "sha256-dsp9CEiJrsQU+Moz1qqXTj8e+WvldyeIBmVDiapEF2E=",
+        "owner": "dr460nf1r3",
+        "repo": "nix-tokamak",
+        "rev": "8b9ba5d56e874c8696f9c157140c5fb8138871c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dr460nf1r3",
+        "repo": "nix-tokamak",
+        "rev": "8b9ba5d56e874c8696f9c157140c5fb8138871c4",
         "type": "github"
       }
     }

@@ -65,6 +65,9 @@
       url = "github:3kh0/slick";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # NOTE: pinned and without a nixpkgs follow because its patches only apply to the Qt version in its own lock
+    tokamak.url = "github:dr460nf1r3/nix-tokamak/8b9ba5d56e874c8696f9c157140c5fb8138871c4";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);
