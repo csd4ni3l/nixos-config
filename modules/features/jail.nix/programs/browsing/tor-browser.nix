@@ -14,6 +14,7 @@
           default
           network
           (unsafe-add-raw-args "--bind-try \"$HOME/.config/tor-browser\" \"$HOME/.config/tor project\"")
+          (rw-bind (noescape "~/Downloads") (noescape "~/Downloads"))
         ]))
     ];
   };

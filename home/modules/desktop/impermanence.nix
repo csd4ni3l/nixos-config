@@ -20,6 +20,7 @@
         ".config/Proton"
         ".config/dconf"
         ".config/mozilla"
+        ".config/tor-browser"
         ".config/sops"
         ".config/dms"
         ".config/heroic"
