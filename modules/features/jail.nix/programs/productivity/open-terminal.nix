@@ -12,6 +12,8 @@
       (with jail.combinators; [
         common-access
         network
+        ssh-agent
+        nix-daemon
         (fwd-env "OPEN_TERMINAL_API_KEY")
         # NOTE: no chrome or xfce inside the jail, so the endpoints stay off
         (set-env "OPEN_TERMINAL_ENABLE_BROWSER" "false")

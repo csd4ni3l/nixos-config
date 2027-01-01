@@ -12,6 +12,8 @@
       (jail.mkSandboxed self.packages.${pkgs.system}.freehand "freehand" (with jail.combinators; [
         common-access
         network
+        ssh-agent
+        nix-daemon
         mount-cwd
         (ro-bind "${pkgs.coreutils}/bin/env" "/usr/bin/env")
         (rw-bind (noescape "~/.freehand") (noescape "~/.freehand"))

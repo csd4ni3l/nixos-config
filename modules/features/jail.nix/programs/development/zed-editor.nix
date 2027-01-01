@@ -53,8 +53,8 @@
         (rw-bind (noescape "~/.config/zed") (noescape "~/.config/zed"))
         (rw-bind (noescape "~/.config/zsh") (noescape "~/.config/zsh"))
         (try-ro-bind (noescape "~/.config/git") (noescape "~/.config/git"))
-        (try-ro-bind (noescape "~/.config/ssh") (noescape "~/.config/ssh"))
-        (try-ro-bind (noescape "~/.ssh") (noescape "~/.ssh"))
+        ssh-agent
+        nix-daemon
         (rw-bind (noescape "~/.local/share/zed") (noescape "~/.local/share/zed"))
         (rw-bind (noescape "~/.wakatime") (noescape "~/.wakatime"))
 

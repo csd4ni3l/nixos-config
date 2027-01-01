@@ -18,6 +18,8 @@
       (jail.mkSandboxed pkgs.opencode "opencode" (with jail.combinators; [
         common-access
         network
+        ssh-agent
+        nix-daemon
         mount-cwd
         (ro-bind "${pkgs.coreutils}/bin/env" "/usr/bin/env")
         (rw-bind (noescape "~/.cache/opencode") (noescape "~/.cache/opencode"))

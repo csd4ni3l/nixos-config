@@ -87,6 +87,19 @@
             talk = ["org.freedesktop.secrets" "org.kde.kwalletd6"];
           })
         ];
+        ssh-agent = compose [
+          (add-runtime ''
+            if [ -S "''${SSH_AUTH_SOCK:-}" ]; then
+              RUNTIME_ARGS+=(--ro-bind "$SSH_AUTH_SOCK" "$SSH_AUTH_SOCK")
+            fi
+          '')
+          (try-fwd-env "SSH_AUTH_SOCK")
+        ];
+        nix-daemon = compose [
+          (try-ro-bind "/nix/var/nix/daemon-socket" "/nix/var/nix/daemon-socket")
+          (try-ro-bind "/etc/nix/nix.conf" "/etc/nix/nix.conf")
+          (set-env "NIX_REMOTE" "daemon")
+        ];
       };
   };
 
