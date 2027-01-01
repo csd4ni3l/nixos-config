@@ -6,7 +6,7 @@
   }: let
     jail = import ../../lib/_jail.nix {inherit pkgs inputs;};
   in {
-    nixcfgs.jail_dirs = [".config/audacity" ".local/share/audacity"];
+    nixcfgs.jail_dirs = [".config/Audacity"];
 
     environment.systemPackages = [
       (jail.mkSandboxed pkgs.audacity "audacity" (with jail.combinators; [
@@ -17,8 +17,7 @@
         (rw-bind (noescape "~/Music") (noescape "~/Music"))
         (ro-bind (noescape "~/Videos") (noescape "~/Videos"))
 
-        (rw-bind (noescape "~/.config/audacity") (noescape "~/.config/audacity"))
-        (rw-bind (noescape "~/.local/share/audacity") (noescape "~/.local/share/audacity"))
+        (rw-bind (noescape "~/.config/Audacity") (noescape "~/.config/Audacity"))
 
         # NOTE: Audacity 4 overrides QT_QPA_PLATFORM itself
         (set-env "AU_QT_QPA_PLATFORM" "wayland")

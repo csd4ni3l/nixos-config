@@ -79,4 +79,17 @@
       fi
     ''
   );
+
+  # NOTE: same as Pear Desktop, Audacity rewrites its config on start.
+  home.activation.seedAudacityConfig = lib.mkIf config.nixcfgs.desktop_extras (
+    lib.hm.dag.entryAfter ["writeBoundary"] ''
+      live="${config.home.homeDirectory}/.config/Audacity/Audacity4.ini"
+      mkdir -p "$(dirname "$live")"
+      chown "${config.nixcfgs.username}" "$(dirname "$live")"
+      if [ ! -s "$live" ]; then
+        install -m600 ${./cfg/audacity/Audacity4.ini} "$live"
+        chown "${config.nixcfgs.username}" "$live"
+      fi
+    ''
+  );
 }
