@@ -24,6 +24,7 @@
       self.nixosModules.tor
       self.nixosModules.sops
       self.nixosModules.tailscale
+      self.nixosModules.tokamak
 
       # hardening
       self.nixosModules.HardeningKernel
