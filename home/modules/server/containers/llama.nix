@@ -7,6 +7,7 @@
   quadlet = import ../quadlet.nix {inherit config lib;};
 
   modelsDir = "${config.home.homeDirectory}/containers/llama/models";
+  comfyModelsDir = "${config.home.homeDirectory}/containers/comfyui/models";
 
   preset = pkgs.writeText "llama-models.ini" ''
     version = 1
@@ -69,19 +70,41 @@
     stop-timeout = 30
   '';
 
-  llamaDownload = pkgs.writeShellApplication {
-    name = "llama-download";
+  modelsDownload = pkgs.writeShellApplication {
+    name = "models-download";
     runtimeInputs = [pkgs.curl pkgs.coreutils];
     text = ''
-      models=${lib.escapeShellArg modelsDir}
+      llama_models=${lib.escapeShellArg modelsDir}
+      comfy_models=${lib.escapeShellArg comfyModelsDir}
       token_file=${lib.escapeShellArg config.sops.secrets."hf-token".path}
 
       usage() {
-        echo "usage: llama-download [main|uncensored|all]"
+        cat <<'EOF'
+      usage: models-download <group> [preset]
+
+      groups:
+        llm [main|uncensored|all]      llama.cpp models (default: all)
+        image [flux3|ming|zimage|all]  ComfyUI image models (default: flux3)
+        video [ltx|wan|all]            ComfyUI video models (default: ltx)
+        music [ace|all]                ComfyUI music models (default: ace)
+        all                            primary models for every group
+      EOF
       }
 
+      group="''${1:-}"
+      preset="''${2:-}"
+
+      if [[ -z "$group" ]]; then
+        usage >&2
+        exit 2
+      fi
+      if [[ "$group" == "-h" || "$group" == "--help" ]]; then
+        usage
+        exit 0
+      fi
+
       if [[ ! -r "$token_file" ]]; then
-        echo "llama-download: $token_file is not readable; is sops-nix activated?" >&2
+        echo "models-download: $token_file is not readable; is sops-nix activated?" >&2
         exit 1
       fi
 
@@ -92,10 +115,11 @@
       unset token
 
       fetch() {
-        local repo="$1"
-        local remote="$2"
-        local dest="$3"
-        local out="$models/$dest"
+        local root="$1"
+        local repo="$2"
+        local remote="$3"
+        local dest="$4"
+        local out="$root/$dest"
         local part="$out.part"
 
         if [[ -s "$out" ]]; then
@@ -109,43 +133,210 @@
           --continue-at - --config "$curl_config" \
           --output "$part" \
           "https://huggingface.co/$repo/resolve/main/$remote"; then
-          echo "llama-download: failed $dest; rerun to resume (401/403 means accept the repo terms or check hf-token)" >&2
+          echo "models-download: failed $dest; rerun to resume (401/403 means accept the repo terms or check hf-token)" >&2
           return 1
         fi
         mv -f "$part" "$out"
       }
 
-      download_main() {
-        fetch QUASAR-QAT/Qwen4-35B-A3B-GGUF \
+      download_llm_main() {
+        fetch "$llama_models" QUASAR-QAT/Qwen4-35B-A3B-GGUF \
           Qwen4-35B-A3B-QUASAR-Q3_K_XL-00001-of-00002.gguf \
           Qwen4-35B-A3B-QUASAR-Q3_K_XL-00001-of-00002.gguf
-        fetch QUASAR-QAT/Qwen4-35B-A3B-GGUF \
+        fetch "$llama_models" QUASAR-QAT/Qwen4-35B-A3B-GGUF \
           ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf_file \
           ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf_file
       }
 
-      download_uncensored() {
-        fetch AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
+      download_llm_uncensored() {
+        fetch "$llama_models" AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
           Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf \
           Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf
-        fetch AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
+        fetch "$llama_models" AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
           Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00002-of-00002.gguf \
           Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00002-of-00002.gguf
-        fetch AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
+        fetch "$llama_models" AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF \
           Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf \
           Qwen4-35B-A3B-Uncensored-Repair-LoRA.gguf
       }
 
-      case "''${1:-all}" in
-        main) download_main ;;
-        uncensored) download_uncensored ;;
-        all)
-          download_main
-          download_uncensored
+      download_image_flux3() {
+        fetch "$comfy_models" black-forest-labs/flux-3-image-klein-comfy \
+          diffusion_models/flux3-image-klein-int8-convrot.safetensors \
+          diffusion_models/flux3-image-klein-int8-convrot.safetensors
+        fetch "$comfy_models" black-forest-labs/flux-3-image-klein-comfy \
+          text_encoders/qwen3vl_4b_int8_convrot.safetensors \
+          text_encoders/qwen3vl_4b_int8_convrot.safetensors
+        fetch "$comfy_models" black-forest-labs/flux-3-image-klein-comfy \
+          text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors \
+          text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors
+        fetch "$comfy_models" black-forest-labs/flux-3-image-klein-comfy \
+          vae/flux2-vae.safetensors \
+          vae/flux2-vae.safetensors
+      }
+
+      download_image_ming() {
+        fetch "$comfy_models" Comfy-Org/Ming-Image \
+          diffusion_models/ming_image_0.2_design_int8_convrot.safetensors \
+          diffusion_models/ming_image_0.2_design_int8_convrot.safetensors
+        fetch "$comfy_models" Comfy-Org/Ming-Image \
+          text_encoders/ming_image_0.2_ling_mini_2.0_w4a8.safetensors \
+          text_encoders/ming_image_0.2_ling_mini_2.0_w4a8.safetensors
+        fetch "$comfy_models" Comfy-Org/Ming-Image \
+          vae/ming_image_vae_bf16.safetensors \
+          vae/ming_image_vae_bf16.safetensors
+      }
+
+      download_image_zimage() {
+        fetch "$comfy_models" Comfy-Org/Z-Image-Turbo \
+          split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors \
+          diffusion_models/z_image_turbo_int8_convrot.safetensors
+        fetch "$comfy_models" Comfy-Org/Z-Image-Turbo \
+          split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors \
+          text_encoders/qwen_3_4b_fp8_mixed.safetensors
+        fetch "$comfy_models" Comfy-Org/Z-Image-Turbo \
+          split_files/vae/ae.safetensors \
+          vae/ae.safetensors
+      }
+
+      download_video_ltx() {
+        fetch "$comfy_models" Lightricks/LTX-2.5 \
+          diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors \
+          diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+        fetch "$comfy_models" Lightricks/LTX-2.5 \
+          text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors \
+          text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+        fetch "$comfy_models" Lightricks/LTX-2.5 \
+          vae/ltx-2.5-video-vae-bf16.safetensors \
+          vae/ltx-2.5-video-vae-bf16.safetensors
+        fetch "$comfy_models" Lightricks/LTX-2.5 \
+          vae/ltx-2.5-audio-vae-bf16.safetensors \
+          vae/ltx-2.5-audio-vae-bf16.safetensors
+        fetch "$comfy_models" Lightricks/LTX-2.5 \
+          latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors \
+          latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors
+      }
+
+      download_video_wan() {
+        fetch "$comfy_models" Comfy-Org/Wan-2.2 \
+          split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors \
+          diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors
+        fetch "$comfy_models" Comfy-Org/Wan-2.2 \
+          split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors \
+          diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors
+        fetch "$comfy_models" Comfy-Org/Wan-2.2 \
+          split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors \
+          loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors
+        fetch "$comfy_models" Comfy-Org/Wan-2.2 \
+          split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors \
+          loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors
+        fetch "$comfy_models" Comfy-Org/Wan-2.1 \
+          split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors \
+          text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors
+        fetch "$comfy_models" Comfy-Org/Wan-2.1 \
+          split_files/vae/wan_2.1_vae.safetensors \
+          vae/wan_2.1_vae.safetensors
+      }
+
+      download_music_ace() {
+        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
+          split_files/diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors \
+          diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors
+        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
+          split_files/text_encoders/qwen_0.6b_ace15.safetensors \
+          text_encoders/qwen_0.6b_ace15.safetensors
+        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
+          split_files/text_encoders/qwen_4b_ace15.safetensors \
+          text_encoders/qwen_4b_ace15.safetensors
+        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
+          split_files/vae/ace_1.5_vae.safetensors \
+          vae/ace_1.5_vae.safetensors
+      }
+
+      case "$group" in
+        llm)
+          case "''${preset:-all}" in
+            main) download_llm_main ;;
+            uncensored) download_llm_uncensored ;;
+            all)
+              download_llm_main
+              download_llm_uncensored
+              ;;
+            *)
+              usage >&2
+              exit 2
+              ;;
+          esac
           ;;
-        -h | --help) usage ;;
+        image)
+          case "''${preset:-flux3}" in
+            flux3) download_image_flux3 ;;
+            ming) download_image_ming ;;
+            zimage) download_image_zimage ;;
+            all)
+              download_image_flux3
+              download_image_ming
+              download_image_zimage
+              ;;
+            *)
+              usage >&2
+              exit 2
+              ;;
+          esac
+          ;;
+        video)
+          case "''${preset:-ltx}" in
+            ltx) download_video_ltx ;;
+            wan) download_video_wan ;;
+            all)
+              download_video_ltx
+              download_video_wan
+              ;;
+            *)
+              usage >&2
+              exit 2
+              ;;
+          esac
+          ;;
+        music)
+          case "''${preset:-ace}" in
+            ace | all) download_music_ace ;;
+            *)
+              usage >&2
+              exit 2
+              ;;
+          esac
+          ;;
+        all)
+          if [[ -n "$preset" ]]; then
+            usage >&2
+            exit 2
+          fi
+          download_llm_main
+          download_llm_uncensored
+          download_image_flux3
+          download_video_ltx
+          download_music_ace
+          ;;
         *)
           usage >&2
+          exit 2
+          ;;
+      esac
+    '';
+  };
+
+  llamaDownload = pkgs.writeShellApplication {
+    name = "llama-download";
+    runtimeInputs = [modelsDownload];
+    text = ''
+      case "''${1:-all}" in
+        main) exec models-download llm main ;;
+        uncensored) exec models-download llm uncensored ;;
+        all) exec models-download llm all ;;
+        -h | --help) exec models-download --help ;;
+        *)
+          echo "usage: llama-download [main|uncensored|all]" >&2
           exit 2
           ;;
       esac
@@ -156,7 +347,7 @@ in {
 
   sops.secrets."hf-token" = {};
 
-  home.packages = [llamaDownload];
+  home.packages = [modelsDownload llamaDownload];
 
   home.file = quadlet.mkQuadletFile {
     name = "llama";
