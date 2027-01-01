@@ -1,130 +1,52 @@
 ## Desktop environment
 
-| Piece | What it is |
-| --- | --- |
-| niri | Wayland compositor, scrollable, keyboard driven |
-| Dux Shell | desktop shell: bar, launcher, notifications, control center, lockscreen |
-| Dux Greeter | the greetd login screen from the Dux family |
-| Stylix | applies the Nord base16 scheme to everything that supports it |
-| xwayland-satellite | lets X11 only apps run under Wayland |
+The laptop runs niri as a scrollable, keyboard-driven Wayland compositor with Dux Shell for the bar, launcher, notifications, control center and lockscreen. Dux Greeter handles login. X11-only applications run through xwayland-satellite.
 
-Nord everywhere. Inter for sans, DejaVu Serif, JetBrainsMono Nerd Font for monospace, Noto Color Emoji, Bibata-Modern-Ice at size 24 for the cursor.
+Stylix applies the Nord base16 theme across the desktop. Firefox, Zed, MangoHud and Qt are themed by hand because Stylix would overwrite their own styling. The desktop uses Inter, DejaVu Serif, JetBrainsMono Nerd Font, Noto Color Emoji and the Bibata cursor.
 
-Stylix skips four apps, Firefox, Zed, MangoHud and Qt. Those are themed by hand because Stylix would overwrite the work. DMS themes itself.
-
-Audio is pipewire with wireplumber, ALSA with 32 bit support for old games, and pulse for compatibility with older apps. 
-
-mpris-proxy is on so headset buttons work, gnome-keyring keeps secrets. wl-mirror mirrors the screen in a new window. xdg-desktop-portal runs with both the GTK and GNOME backends, which is what lets the sandboxed apps open files.
+Audio uses PipeWire with WirePlumber, plus ALSA and Pulse compatibility for older applications. `mpris-proxy` exposes media controls so headset buttons work. `gnome-keyring` holds secrets, `wl-mirror` provides screen mirroring, and xdg-desktop-portal runs both GTK and GNOME backends so sandboxed apps can open files.
 
 ## Applications
 
-Sandboxed apps are covered in [SANDBOXING.md](SANDBOXING.md). The jailed apps see an empty home directory plus a few paths bound on purpose, and no network unless it's defined.
+Most desktop applications run inside a jail.nix sandbox. Browsers, chat clients, the ArtCraft document suite, media players and editors, 3D printing tools, coding agents and game launchers are sandboxed with access only to the files and devices they need. See [SANDBOXING.md](SANDBOXING.md) for the model and its limits.
 
-| App | What it is | Sandboxed |
-| --- | --- | --- |
-| Firefox | the main browser | yes |
-| Ladybird | the independent browser, in alpha | yes |
-| Tor Browser | the anonymous one | yes |
-| Slick | Slack client | yes |
-| Fluxer | chat | yes |
-| WordCraft, DeckCraft, GridCraft, PdfCraft, VectorCraft, PhotoCraft | documents, presentations, spreadsheets, PDFs, vector art, photos, the ArtCraft suite | yes |
-| mpv | video and audio player | yes |
-| Audacity | audio editor | yes |
-| Supersonic | music streaming, offline downloads | yes |
-| Pear Desktop | YouTube Music client | yes |
-| Kdenlive | video editor | yes |
-| OBS Studio | recording | yes, with no network |
-| Orca Slicer | 3D printing slicer | yes |
-| Fedora Media Writer | writes ISO images to USB drives and SD cards | yes |
-| GNOME Calculator | calculator | yes |
-| Obsidian | notes, vault in `~/Documents/ObsidianVault` | yes |
-| Monero GUI | wallet | yes |
-| Nicotine+ | Soulseek client | yes |
-| Zed | code editor | yes |
-| Ghidra | reverse engineering | yes |
-| opencode | coding agent | yes |
-| freehand | coding agent | yes |
-| Anime Game Launcher | launcher for the Honkai and Genshin games | yes |
-| GeForce Infinity | GeForce NOW client | yes |
-| Prism Launcher | Minecraft | yes |
-| ProtonPlus | installs Proton versions for Steam | yes |
-| Steam | games | yes |
-| Heroic Games Launcher | GOG, Epic Games and Amazon Games launcher | yes |
-| GNOME Text Editor | plain text, and the default for source files | no |
-| Nautilus | file manager | no |
-| Loupe | image viewer | no |
-| File Roller | archive manager | no |
-| Pavucontrol | audio mixer | no |
-| Mission Center | system monitor | no |
-| Proton VPN, Onionshare (temporarily uninstalled) | encryption and network privacy | no |
-| exiftool | read and edit image metadata | no |
-| baobab | disk usage analyser | no |
-| virt-manager | QEMU virtual machines, rootless | no |
-| proxmox-backup-client | backups, hourly timer | no |
-| kitty, cava, oh-my-posh | terminal, audio visualiser, prompt | no |
-| ffmpeg, wl-mirror | media and screen mirroring | no |
+System utilities stay unsandboxed because they need broad access to the session or hardware. This includes the file manager, image viewer, archive manager, audio mixer, system monitor, terminal, virtual machine manager and backup client. Mission Center is one example, because monitoring system resources closely is not useful inside a namespace with a filtered view of the machine.
 
-Mission Center is unsandboxed because it needs privileged/close access to system resources.
+Source files open in GNOME Text Editor by default rather than Zed. Zed is sandboxed and cannot be launched repeatedly against different files without creating separate jails. It also cannot see files outside its bound paths. Zed is still available for development work when those constraints are acceptable.
 
-## File associations
-
-| Type | Opens in |
-| --- | --- |
-| directories | Nautilus |
-| plain text, Markdown, Python, Rust, JSON, XML | GNOME Text Editor |
-| images | Loupe |
-| SVG | VectorCraft |
-| PSD, Krita, Paint.NET, OpenRaster | PhotoCraft |
-| PDF | PdfCraft |
-| video and audio | mpv |
-| office documents | WordCraft, DeckCraft or GridCraft depending on format |
-| archives | File Roller |
-| web links and HTML | Firefox |
-
-Source files open in GNOME Text Editor rather than Zed because Zed is sandboxed, and cannot be opened multiple times (would create multiple jails). It also can't see a file that isn't bound to it, so it can't open everything. Unlike the simple text editor, Zed may run code, and has plugins and LSPs, which are an attack vector.
+Directories, text files, images, PDFs, office documents, archives, audio, video and web links have default applications configured for each type. The Craft suite handles its own formats. SVG files open in VectorCraft and common layered image formats open in PhotoCraft.
 
 ## Browser
 
-Firefox does the browsing, configured from two places. Enterprise policies and a user.js.
+Firefox is configured through locked enterprise policies and an arkenfox `user.js`. The policies prevent Firefox from overriding these settings:
 
-The policies are locked, so Firefox can't override them:
+- Telemetry, studies, accounts, screenshots, Pocket, recommendations, profile import, the master password and the desktop background are disabled.
+- AI features are disabled and locked. Translations remain available.
+- Firefox's password manager and autofill are disabled because Bitwarden handles credentials.
+- Tracking protection is strict, HTTPS-only mode is enforced, and the URL shortener allowlist is delegated to uBlock Origin.
+- Cookies, cache, form data and sessions are cleared on shutdown except for an allowlist of sites where staying signed in matters.
+- uBlock Origin, Bitwarden and the Nord theme are force-installed from AMO. Other extensions are blocked.
+- DNS over HTTPS is disabled and locked. The VPN and local resolver handle DNS.
+- Downloads go to `~/Downloads`, which is one of the few paths Firefox can write to.
 
-- Telemetry, studies, accounts, screenshots, Pocket, recommendations, profile import, master password and desktop background are off.
-- AI features are off and locked, including the chatbot, link previews, PDF alt text, tab groups and the sidebar. Translations stay available.
-- Firefox's password manager is off since Bitwarden handles it, and so is autofill.
-- Tracking protection is strict, HTTPS-only is forced, and the URL shortener allow list goes to uBlock Origin.
-- On shutdown the cache, cookies, form data and sessions are wiped, except cookies for origins on the cookie allowlist. That's where staying logged in matters: Slack, Proton, Discord, this domain.
-- uBlock Origin, Bitwarden and the Nord theme are force-installed and update from AMO. Everything else is blocked.
-- DNS over HTTPS is off and locked, since the VPN handles resolution.
-- Downloads go to `~/Downloads`, one of four paths Firefox can write to.
+The arkenfox configuration adds fingerprint resistance and English locale spoofing. It disables URL bar suggestions, prefetching, DRM and machine learning features. History stays enabled and survives restarts.
 
-The user.js is the full arkenfox set, with fingerprint resistance and English spoofing on, plus no URL bar suggestions, prefetching, DRM or machine learning. History stays on and is kept across restarts.
-
-Default search engine is `degoog`, self-hosted on homelabvm, aliased `@dg`. Normal and private windows both use it.
+The default search engine is self-hosted `degoog` on homelabvm, aliased as `@dg`. Normal and private windows both use it.
 
 ## Gaming
 
-| Piece | What it does |
-| --- | --- |
-| Steam | sandboxed, see SANDBOXING.md |
-| Heroic Games Launcher | GOG, Epic Games and Amazon Games, sandboxed, needs `~/.config/heroic`, `~/Games/Heroic`, `~/.local/state/Heroic` and `/run/media` |
-| ProtonPlus | installs specific Proton versions, sandboxed, needs `~/.steam` and `~/.local/share/Steam` |
-| gamescope | the nested compositor games run inside |
-| gamemode | CPU governor and priority while a game runs |
-| ntsync | kernel module for better sync with NT primitives |
-| dmemcg-booster | Service for enabling and controlling dmem cgroup limits for boosting foreground games |
-| amdgpu_top, MangoHud | monitoring and overlay |
-| Anime Game Launcher | Launcher for the Genshin Impact game, from a third party flake, telemetry domains blocked at the network level |
-| GeForce Infinity | GeForce NOW client, sandboxed, needs `~/.config/geforce-infinity` and `~/.config/GeForce Infinity` |
+Steam, Heroic Games Launcher, Prism Launcher, ProtonPlus, Anime Game Launcher, GeForce Infinity and the game launchers all run inside jail.nix sandboxes. Gamescope provides the nested compositor, GameMode adjusts CPU governor and priority while a game runs, and `ntsync` improves synchronisation for Windows primitives. MangoHud and amdgpu_top provide monitoring and overlays. `dmemcg-booster` manages cgroup limits for foreground games.
 
-MangoHud is hand-themed, so Stylix leaves it alone. Config is in `home/modules/desktop/cfg/mangohud/`.
+Anime Game Launcher comes from a third-party flake and has telemetry domains blocked at the network level. MangoHud has a hand-written theme, so Stylix leaves it alone.
 
-## Virtualisation on the laptop
+On rig, games and desktop applications run unsandboxed as the login user. Sunshine streams the session to framework16 through Moonlight. Free the AI models before gaming because the GPU is shared between the AI containers and the desktop.
 
-virt-manager talks to `qemu://session`, which is rootless. Your user isn't in the `libvirtd` group, because that group hands out rootful QEMU. Containers use rootless podman, with pasta for networking and docker-compose for the easy syntax.
+## Virtualisation
 
-Every VM needs a built in virtio SCSI controller and a built in virtio network card. Kernel modules can't load after boot, so a module would arrive too late for root and networking. See the README and [HARDENING.md](HARDENING.md).
+virt-manager connects to the rootless `qemu://session` URI. The login user is not in the `libvirtd` group because that group grants access to rootful QEMU. Rootless podman uses pasta for networking, and docker-compose is available for local stacks on the laptop.
+
+Every virtual machine needs a built-in Virtio SCSI controller and a built-in Virtio network card. Kernel modules cannot load after boot, so a module needed for root storage or networking would arrive too late. See [HARDENING.md](HARDENING.md) and the installation notes in the README.
 
 ## Backups
 
-The laptop runs an hourly proxmox-backup-client timer over the persisted home directory, leaving out caches, Steam, toolchains, images and virtual disks. Run `backup-size [depth]` to see the total and the largest entries it would include, one level deep by default. The servers have nothing like it. See [CONTAINERS.md](CONTAINERS.md).
+The laptop runs an hourly proxmox-backup-client timer over the persisted home directory. It excludes caches, Steam libraries, toolchains, images and virtual disks. Run `backup-size [depth]` to inspect what would be included and how large it is. The servers do not run this backup job.

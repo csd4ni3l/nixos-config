@@ -102,6 +102,9 @@ bumps are handled by the scheduled workflows; do not duplicate them unless asked
   unmodified files.
 - **Indentation**: 2 spaces, no tabs.
 - **Line endings**: LF, final newline, trimmed trailing whitespace.
+- **Prose**: Never use `-` or `;` as a substitute for an em dash. Rewrite the
+  sentence instead. Avoid `X: Y` constructions in prose. A colon introducing a
+  markdown list is fine.
 - **Nix conventions**:
   - Top-level files take flake inputs, usually `{self, ...}:`.
   - Module functions take `{pkgs, lib, config, inputs, ...}` as needed.
@@ -200,7 +203,7 @@ Read the relevant doc before changing that subsystem:
 | `README.md` | Hosts, installation, age keys, updating, mirrors |
 | `docs/APPS.md` | Apps on framework16 and containers on the VMs |
 | `docs/CLI.md` | Shell, aliases, terminal, dev toolchain, privileges, Nix setup, rebuilding |
-| `docs/CONTAINERS.md` | Containers, users, port map, network wiring, trade-offs |
+| `docs/CONTAINERS.md` | Containers, service roles, network wiring, trade-offs |
 | `docs/HARDENING.md` | Per-host hardening and its limits |
 | `docs/SANDBOXING.md` | How jail.nix wraps apps and what each sandbox can touch |
 
@@ -209,6 +212,19 @@ that made them stale. Document only the current state; do not mention what a cac
 service, or option used to be, since previous configuration is irrelevant to the
 reader and only bloats the docs. Runbooks and notes that only describe machine state
 do not belong in this repository.
+
+### Writing docs
+
+Docs explain how the system fits together, not how every module is configured. Write
+for someone who wants to understand the architecture, boundaries and trade-offs:
+what runs where, why it is arranged that way, how services connect, and what to watch
+out for.
+
+Leave implementation details in the code. Do not list secret names, environment
+variables, image tags, option names, port numbers or file paths unless they are
+needed to understand the design or operate the system. If a reader needs the exact
+value, they can look at the module. Avoid exhaustive inventories and changelog-style
+notes; prefer short prose and small tables that make the relationships clear.
 
 ## Tests
 
