@@ -86,7 +86,7 @@
         llm [main|uncensored|all]      llama.cpp models (default: all)
         image [flux3|ming|zimage|all]  ComfyUI image models (default: flux3)
         video [ltx|wan|all]            ComfyUI video models (default: ltx)
-        music [ace|all]                ComfyUI music models (default: ace)
+        music [flash]                  ComfyUI music models (default: flash)
         all                            primary models for every group
       EOF
       }
@@ -238,19 +238,10 @@
           vae/wan_2.1_vae.safetensors
       }
 
-      download_music_ace() {
-        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
-          split_files/diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors \
-          diffusion_models/acestep_v1.5_xl_turbo_bf16.safetensors
-        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
-          split_files/text_encoders/qwen_0.6b_ace15.safetensors \
-          text_encoders/qwen_0.6b_ace15.safetensors
-        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
-          split_files/text_encoders/qwen_4b_ace15.safetensors \
-          text_encoders/qwen_4b_ace15.safetensors
-        fetch "$comfy_models" Comfy-Org/ACE-Step-1.5 \
-          split_files/vae/ace_1.5_vae.safetensors \
-          vae/ace_1.5_vae.safetensors
+      download_music_flash() {
+        fetch "$comfy_models" Comfy-Org/ACE-Music-V1-Flash \
+          checkpoints/ace_music_v1_flash_int8_convrot.safetensors \
+          checkpoints/ace_music_v1_flash_int8_convrot.safetensors
       }
 
       case "$group" in
@@ -299,8 +290,8 @@
           esac
           ;;
         music)
-          case "''${preset:-ace}" in
-            ace | all) download_music_ace ;;
+          case "''${preset:-flash}" in
+            flash) download_music_flash ;;
             *)
               usage >&2
               exit 2
@@ -316,7 +307,7 @@
           download_llm_uncensored
           download_image_flux3
           download_video_ltx
-          download_music_ace
+          download_music_flash
           ;;
         *)
           usage >&2
