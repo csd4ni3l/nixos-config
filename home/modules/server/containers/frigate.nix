@@ -89,7 +89,7 @@ in {
     description = "Frigate NVR";
     image = "ghcr.io/blakeblackshear/frigate:0.18.4-tensorrt";
     network = "wyzebridge.network";
-    ports = ["127.0.0.1:8971:8971"];
+    ports = ["8971:8971"];
     volumes = [
       "%h/containers/frigate/config:/config:Z"
       "%h/containers/frigate/media:/media/frigate:Z"

@@ -2,7 +2,7 @@
 
 Every container is a rootless podman quadlet. Home Manager renders the units into `~/.config/containers/systemd/` and creates their data directories during activation. Rebuilding a host reloads systemd and restarts changed containers, so there is no compose file or separate deploy step.
 
-Services publish on loopback only. Anything that needs to be reached from outside goes through a reverse proxy or the Pangolin tunnel, never a direct bind to a public interface. Containers that need each other join a shared podman network. Everything else keeps its own network namespace.
+Services publish on loopback by default. Anything that needs to be reached from outside goes through a reverse proxy or the Pangolin tunnel, except Frigate on rig which publishes directly for private LAN ranges. Containers that need each other join a shared podman network. Everything else keeps its own network namespace.
 
 Persistent data lives under `~/containers/<service>/` on the persisted filesystem. Secrets come from sops and are injected when the unit is rendered. Images are pinned and updated by scheduled pull requests, with local builds pinned by digest.
 
@@ -44,7 +44,7 @@ Several stacks have their own internal wiring:
 
 The GPU services run as `deploy` and share the GPU.
 
-WyzeBridge exposes the Wyze camera as RTSP on loopback and exposes its WebUI on loopback too. Frigate joins the same internal podman network as WyzeBridge and pulls the camera over RTSP from there, so RTSP never reaches the LAN. Frigate runs the NVR locally with GPU-accelerated detection through ONNX Runtime, recording and snapshots on the persisted disk, and old recordings pruned when space gets low. Its UI and API stay on loopback and are reached through an SSH tunnel.
+WyzeBridge exposes the Wyze camera as RTSP on loopback and exposes its WebUI on loopback too. Frigate joins the same internal podman network as WyzeBridge and pulls the camera over RTSP from there, so RTSP never reaches the LAN. Frigate runs the NVR locally with GPU-accelerated detection through ONNX Runtime, recording and snapshots on the persisted disk, and old recordings pruned when space gets low. Its UI and API are published directly on TCP 8971 for private LAN ranges.
 
 llama.cpp and ComfyUI also run on loopback. Both load models on demand and share the GPU, so the `rig-ai` service coordinates handing the GPU between them and holds requests while a backend switches. Nginx exposes the inference endpoints to private LAN ranges behind bearer authentication, and the `rig-ai` service provides a local endpoint that frees both backends before gaming without stopping the containers.
 

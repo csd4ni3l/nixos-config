@@ -118,6 +118,7 @@
         iptables -w -A nixos-fw -p tcp -s "$net" --dport 11435 -j nixos-fw-accept
         iptables -w -A nixos-fw -p tcp -s "$net" --dport 8189 -j nixos-fw-accept
         iptables -w -A nixos-fw -p tcp -s "$net" --dport 8191 -j nixos-fw-accept
+        iptables -w -A nixos-fw -p tcp -s "$net" --dport 8971 -j nixos-fw-accept
       done
     '';
   };

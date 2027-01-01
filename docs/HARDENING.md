@@ -52,7 +52,7 @@ The approach is iterative. Add hardening, test what breaks, keep the restrictive
 
 ## Network
 
-Firewalls are closed by default. The VPS is the only host with public ingress. It exposes the Pangolin tunnel, the reverse proxy and LiveKit media. homelabvm allows web traffic from the LAN so its reverse proxy can serve certificates and sites. publicvm accepts only SSH and reaches everything else through the tunnel. rig allows SSH, Sunshine game streaming and authenticated inference endpoints for private LAN ranges. There is no Tailscale or Pangolin connector on rig.
+Firewalls are closed by default. The VPS is the only host with public ingress. It exposes the Pangolin tunnel, the reverse proxy and LiveKit media. homelabvm allows web traffic from the LAN so its reverse proxy can serve certificates and sites. publicvm accepts only SSH and reaches everything else through the tunnel. rig allows SSH, Sunshine game streaming, Frigate and authenticated inference endpoints for private LAN ranges. There is no Tailscale or Pangolin connector on rig.
 
 The inference proxy on rig sits in front of llama.cpp, ComfyUI and the model coordination service. Requests require a bearer token from sops, and the token is stripped before forwarding.
 
