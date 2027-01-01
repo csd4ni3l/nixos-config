@@ -12,6 +12,7 @@
     inputs.dms.homeModules.dank-material-shell
     self.homeModules.options
     ./modules/common/default.nix
+    ./modules/server/rebuild.nix
 
     ./modules/desktop/desktop.nix
     ./modules/desktop/shell.nix

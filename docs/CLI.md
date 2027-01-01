@@ -42,7 +42,7 @@ Installation runs through nixos-anywhere and disko, which wipe the target disk. 
 
 The laptop uses the `rebuild` alias to build the current checkout under `~/Projects/nixos-config`.
 
-The VMs use the `rebuild` command from `home/modules/server/rebuild.nix`. It keeps a persistent clone under `/persist`, pulls with fast-forward only, shows the incoming commits and asks before switching. It refuses to switch when stdout is not a terminal so a scripted run cannot apply an unreviewed update. `rebuild --no-pull` builds the existing clone, and `rebuild --help` prints the usage.
+The VMs and rig use the `rebuild` command from `home/modules/server/rebuild.nix`. It keeps a persistent clone under `/persist`, pulls with fast-forward only, shows the incoming commits and asks before switching. It refuses to switch when stdout is not a terminal so a scripted run cannot apply an unreviewed update. `rebuild --no-pull` builds the existing clone, and `rebuild --help` prints the usage.
 
 ## Host difference
 

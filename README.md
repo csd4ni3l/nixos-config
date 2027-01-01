@@ -173,7 +173,7 @@ nix run github:nix-community/nixos-anywhere -- \
 
 ### Update Hosts
 
-On the laptop, run the `rebuild` alias. On the VMs, run the `rebuild` command, which pulls the repo into `/persist/nix-config`, shows you the commits it's about to switch to, and asks before switching.
+On the laptop, run the `rebuild` alias. On the VMs and rig, run the `rebuild` command, which pulls the repo into `/persist/nix-config`, shows you the commits it's about to switch to, and asks before switching.
 
 ### Automated git updates
 
