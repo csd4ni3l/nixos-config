@@ -28,12 +28,18 @@
     hash = "sha256-j6n0aZxQAwgKL6bUFpV1uv4X+7OF2RqRXWXU9papQpU=";
   };
 
+  mcpGatewaySrc = pkgs.fetchgit {
+    url = "https://git.csd4ni3l.hu/csd4ni3l/mcp-gateway.git";
+    rev = "93d307892c81737323b92cb4ed5ca926eb213d51";
+    hash = "sha256-cz7t5pxQb2xdsOIl59ibKWXX9PVm8lXCewId57FXY7w=";
+  };
+
   # Merge the MCP sources into the slsk build context so all COPY paths resolve.
   gatewayContext = pkgs.runCommand "mcp-gateway-build-context" {} ''
     cp -a ${slskSrc}/. $out/
     chmod -R u+w $out
     cp -a ${./../../../../pkgs/mornye-mcp} $out/mornye-mcp
-    cp -a ${./../../../../pkgs/mcp-gateway} $out/mcp-gateway
+    cp -a ${mcpGatewaySrc} $out/mcp-gateway
     cp -a ${ncoreSrc} $out/ncore-mcp
   '';
 
