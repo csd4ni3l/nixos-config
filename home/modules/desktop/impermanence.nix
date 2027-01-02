@@ -32,6 +32,7 @@
         ".local/state/Heroic"
 
         ".local/share/zoxide"
+        ".local/share/zsh"
         ".local/share/anime-game-launcher"
         ".local/share/nix"
         ".local/share/PrismLauncher"
@@ -87,7 +88,6 @@
     files =
       [
         ".config/gtk-3.0/bookmarks"
-        ".config/zsh/.zsh_history"
       ]
       ++ lib.optionals config.nixcfgs.desktop_extras [
         ".config/supersonic/config.toml"

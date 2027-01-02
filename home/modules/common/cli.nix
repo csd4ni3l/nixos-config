@@ -19,6 +19,7 @@
       syntaxHighlighting.enable = true;
 
       history = {
+        path = "${config.xdg.dataHome}/zsh/zsh_history";
         size = 1000;
         save = 1000;
         ignoreDups = true;

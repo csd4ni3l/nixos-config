@@ -5,12 +5,10 @@
       ".local/bin"
       ".local/share/containers"
       ".local/share/zoxide"
+      ".local/share/zsh"
       "containers"
       ".ssh"
       ".config/sops"
-    ];
-    files = [
-      ".config/zsh/.zsh_history"
     ];
   };
 }
