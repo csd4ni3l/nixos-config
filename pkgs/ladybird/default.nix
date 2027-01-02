@@ -19,6 +19,7 @@
   libxfixes,
   libxrandr,
   libxrender,
+  libxscrnsaver,
   libxkbcommon,
   mesa,
   pipewire,
@@ -63,6 +64,7 @@ stdenv.mkDerivation (finalAttrs: {
     libxkbcommon
     libxrandr
     libxrender
+    libxscrnsaver
     pipewire
     vulkan-loader
     wayland
@@ -90,6 +92,7 @@ stdenv.mkDerivation (finalAttrs: {
     libxkbcommon
     libxrandr
     libxrender
+    libxscrnsaver
     mesa
     pipewire
     vulkan-loader
