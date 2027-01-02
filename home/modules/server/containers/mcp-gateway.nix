@@ -111,8 +111,7 @@
     USER gateway
     ENV HOME=/home/gateway
     ENV UV_TOOL_BIN_DIR=/home/gateway/.local/bin
-    RUN uv tool install mcp-nixos==3.1.0 \
-     && uv tool install 'qbt-kit[mcp]==0.1.3'
+    RUN uv tool install mcp-nixos==3.1.0
 
     ARG MORNYE_MCP_FINGERPRINT=unknown
     RUN echo "mornye-mcp source fingerprint: ''${MORNYE_MCP_FINGERPRINT}" \
@@ -141,9 +140,6 @@ in {
   sops.secrets."vikunja-mcp-token" = {};
   sops.secrets."ncore-mcp-username" = {};
   sops.secrets."ncore-mcp-password" = {};
-  sops.secrets."qbittorrent-mcp-url" = {};
-  sops.secrets."qbittorrent-mcp-username" = {};
-  sops.secrets."qbittorrent-mcp-password" = {};
   sops.secrets."degoog-mcp-auth-token" = {};
 
   sops.templates."mcp-gateway-config".content = ''
@@ -223,13 +219,6 @@ in {
           NCORE_USERNAME: "${config.sops.placeholder."ncore-mcp-username"}"
           NCORE_PASSWORD: "${config.sops.placeholder."ncore-mcp-password"}"
           NCORE_DOWNLOAD_DIR: /torrents
-      qbittorrent:
-        description: "qBittorrent torrent management"
-        command: /home/gateway/.local/bin/qbt-mcp
-        env:
-          QBT_URL: "${config.sops.placeholder."qbittorrent-mcp-url"}"
-          QBT_USERNAME: "${config.sops.placeholder."qbittorrent-mcp-username"}"
-          QBT_PASSWORD: "${config.sops.placeholder."qbittorrent-mcp-password"}"
       degoog:
         description: "Degoog web search, scraping and research"
         http_url: "http://127.0.0.1:4443/mcp"
