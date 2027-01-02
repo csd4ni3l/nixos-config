@@ -18,13 +18,13 @@
 in
   python3Packages.buildPythonApplication (finalAttrs: {
     pname = "open-terminal";
-    version = "0.19.4";
+    version = "0.19.5";
     pyproject = true;
 
     src = fetchPypi {
       pname = "open_terminal";
       inherit (finalAttrs) version;
-      hash = "sha256-GHiHYLp6mq4pD0LKrN7ZUorLY8f8IHCNhvGJbTtSjUQ=";
+      hash = "sha256-Tom1Wko1+CjW2M3LgtlioLhedtn/FWvj2n9jcN+5CQE=";
     };
 
     nativeBuildInputs = [python3Packages.hatchling];

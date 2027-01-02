@@ -2,7 +2,7 @@
   lib,
   python3Packages,
 }: let
-  version = "0.2.1";
+  version = "0.2.2";
 in
   python3Packages.buildPythonPackage (finalAttrs: {
     pname = "freehand-ai";
@@ -13,7 +13,7 @@ in
     src = python3Packages.fetchPypi {
       pname = "freehand_ai";
       inherit version;
-      hash = "sha256-TguoKvUosurR2oBDY9a0JWocrQTocRjh1X/hCrwj04g=";
+      hash = "sha256-kT7pgLtJF0RMp3l88IJh7PrELu1n28j5Z8T5NSoDxlg=";
     };
 
     nativeBuildInputs = [python3Packages.setuptools];
