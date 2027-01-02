@@ -17,6 +17,7 @@
         "xt_nat"
         "xt_addrtype"
         "xt_mark"
+        "xt_connmark"
         "xt_comment"
         "xt_conntrack"
         "xt_tcpudp"
