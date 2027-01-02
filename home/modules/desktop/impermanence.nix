@@ -74,6 +74,15 @@
         ".local/share/open-terminal"
         ".local/state/open-terminal"
         ".open-terminal"
+        ".local/state/tokamak/config"
+        ".local/state/tokamak/data"
+        ".local/state/tokamak/state"
+      ]
+      ++ lib.optionals (!config.nixcfgs.desktop_extras) [
+        ".local/share/kscreen"
+        ".local/share/kwalletd"
+        ".local/share/plasma"
+        ".local/share/kactivitymanagerd"
       ];
     files =
       [
@@ -92,6 +101,25 @@
         ".local/state/opencode/model.json"
 
         ".config/proxmox-backup/fingerprints"
+      ]
+      ++ lib.optionals (!config.nixcfgs.desktop_extras) [
+        ".config/kactivitymanagerdrc"
+        ".config/kcminputrc"
+        ".config/kdeglobals"
+        ".config/kglobalshortcutsrc"
+        ".config/khotkeysrc"
+        ".config/krunnerrc"
+        ".config/ksmserverrc"
+        ".config/ktimezonedrc"
+        ".config/kwalletrc"
+        ".config/kwinoutputconfig.json"
+        ".config/kwinrc"
+        ".config/kwinrulesrc"
+        ".config/plasma-org.kde.plasma.desktop-appletsrc"
+        ".config/plasmarc"
+        ".config/plasmashellrc"
+        ".config/powerdevilrc"
+        ".config/powermanagementprofilesrc"
       ];
   };
 }
